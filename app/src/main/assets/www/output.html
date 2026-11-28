@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heaven Lírics — telão</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none;user-select:none}
+.L{position:absolute;inset:0;opacity:0;transition:opacity .4s ease}
+.L.on{opacity:1}
+body.cut .L{transition:none}
+.bg{position:absolute;inset:0;width:100%;height:100%}
+.tx{position:absolute;left:5vw;right:5vw;top:6vh;bottom:6vh;display:flex;align-items:center;justify-content:center;text-align:center}
+.tx span{display:block;white-space:pre-line;line-height:1.18;font-weight:700;overflow-wrap:break-word}
+</style>
+</head>
+<body>
+<div id="a" class="L"></div><div id="b" class="L"></div>
+<script>
+{
+const A=document.getElementById('a'),B=document.getElementById('b');
+let cur=A,tok=0;const urls=new Map();let db=null;
+function openDB(){return new Promise(r=>{try{const q=indexedDB.open('heaven',1);q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('media'))d.createObjectStore('media')};q.onsuccess=()=>{db=q.result;r(db)};q.onerror=()=>r(null)}catch(e){r(null)}})}
+function idbBlob(id){return new Promise(async r=>{try{if(!db)await openDB();if(!db)return r(null);const q=db.transaction('media').objectStore('media').get(id);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}
+async function url(id,blobs){
+  if(!id)return null;if(urls.has(id))return urls.get(id);
+  const b=(blobs&&blobs[id])||await idbBlob(id);if(!b)return null;
+  const u=URL.createObjectURL(b);urls.set(id,u);
+  if(urls.size>80){const k=urls.keys().next().value;URL.revokeObjectURL(urls.get(k));urls.delete(k)}
+  return u;
+}
+function loadImg(src){return new Promise(r=>{const i=new Image();i.className='bg';i.alt='';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
+function fit(tx,sp,scale){
+  const H=innerHeight;let s=H*0.095*scale;sp.style.fontSize=s+'px';
+  let n=0;while(n++<40&&s>H*0.025&&(sp.offsetHeight>tx.clientHeight||sp.scrollWidth>tx.clientWidth)){s*=0.93;sp.style.fontSize=s+'px'}
+}
+async function show(st,blobs){
+  const my=++tok;st=st||{m:'black'};const s=st.s||{};window.__s=s;
+  document.body.classList.toggle('cut',s.fade===false);
+  const nx=cur===A?B:A;nx.innerHTML='';
+  if(st.m==='black'){A.classList.remove('on');B.classList.remove('on');return}
+  nx.style.background=s.bgc||'#000';
+  const imgId=st.img,bgId=st.bg;
+  if(imgId){
+    const u=await url(imgId,blobs);if(my!==tok)return;
+    if(u){const i=await loadImg(u);if(my!==tok)return;if(i){i.style.objectFit=s.fit==='contain'?'contain':'cover';nx.appendChild(i)}}
+  }else{
+    if(bgId){const u=await url(bgId,blobs);if(my!==tok)return;if(u){const i=await loadImg(u);if(my!==tok)return;if(i){i.style.objectFit='cover';if(s.dim)i.style.filter='brightness('+(1-s.dim)+')';nx.appendChild(i)}}}
+    if(st.t&&st.m!=='clear'){
+      const tx=document.createElement('div');tx.className='tx';const sp=document.createElement('span');
+      sp.textContent=s.upper?st.t.toUpperCase():st.t;
+      sp.style.color=s.color||'#fff';sp.style.fontFamily=s.font||'system-ui,sans-serif';
+      if(s.shadow!==false)sp.style.textShadow='0 .04em .14em rgba(0,0,0,.9),0 0 .5em rgba(0,0,0,.45)';
+      tx.appendChild(sp);nx.appendChild(tx);fit(tx,sp,s.scale||1);
+    }
+  }
+  if(my!==tok)return;
+  nx.classList.add('on');cur.classList.remove('on');cur=nx;
+}
+window.show=show;
+window.addEventListener('message',e=>{const d=e.data;if(d&&d.hl)show(d.st,d.blobs)});
+let last=null;
+window.addEventListener('resize',()=>{clearTimeout(last);last=setTimeout(()=>{const sp=cur.querySelector('.tx span');if(sp)fit(sp.parentNode,sp,(window.__s&&window.__s.scale)||1)},150)});
+try{if(window.Native&&Native.state){const s=Native.state();if(s)show(JSON.parse(s))}}catch(e){}
+try{if(parent!==window)parent.postMessage({hlReady:1},'*')}catch(e){}
+}
+</script>
+</body>
+</html>

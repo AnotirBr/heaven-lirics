@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heaven Lírics</title>
+<style>
+/* VOICE: cabine de projeção do culto, à noite: calma, firme, sem ruído
+   IDEA: mesa de controle com harpa dourada; monitor "no telão" sempre à vista
+   PICTURE: o monitor ao vivo e a grade de slides da música aberta
+   COLOUR and TYPE: azul-noite, ouro da harpa, vermelho "no ar"; fonte do sistema
+   LAYOUT: biblioteca | slides | ao vivo; no celular: ao vivo, slides, biblioteca */
+:root{color-scheme:dark;--bg:#12152b;--pn:#1a1e3a;--pn2:#222748;--ink:#eef0f7;--mut:#9aa0bf;--ln:#2d3358;--gold:#e8c46a;--live:#e2463b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,.btn,input,select,textarea{font:inherit;color:inherit}
+button,.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--ln);background:var(--pn2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:600;font-size:15px;white-space:nowrap}
+button:focus-visible,.btn:focus-within,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.4}
+.gold{background:var(--gold);border-color:var(--gold);color:#1a1606}
+.red{background:var(--live);border-color:var(--live);color:#fff}
+.ghost{background:transparent}
+.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--ln);background:var(--pn)}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand svg{width:40px;height:40px}
+.brand b{font-size:22px;letter-spacing:.2px;line-height:1}
+.brand small{display:block;font-size:12px;color:var(--mut);font-weight:400;margin-top:3px}
+.chip{font-size:13px;padding:6px 10px;border-radius:999px;border:1px solid var(--ln);color:var(--mut)}
+.chip.on{color:#fff;border-color:var(--live);background:rgba(226,70,59,.18)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.app{display:grid;grid-template-columns:300px minmax(0,1fr) 380px;height:calc(100vh - 65px);height:calc(100dvh - 65px)}
+.pane{overflow:auto;padding:12px;border-right:1px solid var(--ln)}
+.pane:last-child{border-right:0}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--bg);padding:4px;border-radius:12px;margin-bottom:10px}
+.tabs button{border:0;background:transparent;min-height:40px;font-size:14px}
+.tabs button.on{background:var(--pn2);color:var(--gold)}
+input[type=search],input[type=text],select,textarea,input[type=number]{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);padding:8px 12px;font-size:16px}
+.list{display:grid;gap:6px;margin-top:10px}
+.it{display:flex;align-items:stretch;gap:6px}
+.it>button:first-child{flex:1;justify-content:flex-start;text-align:left;flex-direction:column;align-items:flex-start;padding:8px 12px;white-space:normal;gap:2px}
+.it .t{font-weight:600;line-height:1.25}
+.it .s{font-size:13px;color:var(--mut);font-weight:400}
+.it.sel>button:first-child{border-color:var(--gold)}
+.it.lv>button:first-child{border-color:var(--live)}
+.it .sm{width:44px;padding:0}
+.ig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.ti{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000;border:2px solid transparent;padding:0;min-height:0}
+.ti img{width:100%;height:100%;object-fit:cover;display:block}
+.ti .x{position:absolute;right:4px;top:4px;width:30px;height:30px;min-height:0;padding:0;border-radius:8px;background:rgba(0,0,0,.7);border:0;font-size:16px}
+.ti.lv{border-color:var(--live)}
+.curHead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.curHead h2{font-size:22px;line-height:1.15;margin:0;margin-right:auto}
+.curHead h2 small{display:block;font-size:13px;color:var(--mut);font-weight:400;margin-top:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.card{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;border:3px solid var(--ln);padding:0;min-height:0;display:block;text-align:center;white-space:normal}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.card.pic img{opacity:1}
+.card .tx{position:absolute;inset:8px 10px;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1.3;font-weight:600;color:#fff;white-space:pre-line;overflow:hidden;text-shadow:0 1px 3px #000}
+.card .n{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.7);font-size:12px;padding:1px 7px;border-radius:6px;color:#fff;z-index:1}
+.card.lv{border-color:var(--live)}
+.card.lv .n{background:var(--live)}
+.empty{border:2px dashed var(--ln);border-radius:12px;padding:28px 16px;text-align:center;color:var(--mut)}
+.mon{background:#000;border-radius:10px;border:3px solid var(--live);overflow:hidden;position:relative;aspect-ratio:16/9}
+.mon iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;pointer-events:none}
+.lvTag{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut);margin:0 2px 8px}
+.lvTag b{color:var(--live);display:flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--live);animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.25}}
+.cuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.cuts button{min-height:54px}
+.cuts .wide{grid-column:1/-1}
+.on-b{background:var(--ink);color:var(--bg)}
+.note{font-size:13px;color:var(--mut)}
+dialog{border:1px solid var(--ln);border-radius:16px;background:var(--pn);color:var(--ink);width:min(640px,96vw);max-height:92vh;padding:18px}
+dialog::backdrop{background:rgba(5,6,15,.7)}
+dialog h3{margin:0 0 12px;font-size:20px}
+dialog label{display:grid;gap:4px;font-size:13px;color:var(--mut);margin-bottom:10px}
+dialog textarea{min-height:260px;resize:vertical;line-height:1.4}
+.dlgBar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:12px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.chk{display:flex!important;align-items:center;gap:10px;min-height:44px;color:var(--ink)!important;font-size:15px!important}
+.chk input{width:22px;height:22px}
+#tv{position:fixed;inset:0;background:#000;z-index:50;display:none}
+#tv.open{display:block}
+#tv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+#tvTouch{position:absolute;inset:0;touch-action:none}
+#tvc{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;opacity:0;pointer-events:none;transition:opacity .2s}
+#tvc.show{opacity:1;pointer-events:auto}
+#tvc button{background:rgba(20,22,40,.92);color:#fff}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;max-width:92vw;opacity:0;transition:opacity .25s;z-index:80;pointer-events:none;font-weight:600}
+#toast.show{opacity:1}
+@media(max-width:1100px){.app{grid-template-columns:260px minmax(0,1fr) 320px}}
+@media(max-width:860px){
+  .app{display:flex;flex-direction:column;height:auto}
+  .pane{border-right:0;border-bottom:1px solid var(--ln);overflow:visible}
+  .live{order:-1}.cur{order:0}.lib{order:1}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cuts{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .cuts .wide{grid-column:auto}
+  .top .lbl{display:none}
+}
+@media(max-width:480px){.cuts{grid-template-columns:repeat(2,minmax(0,1fr))}.brand small{display:none}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#1d2246"/><g fill="none" stroke-linecap="round"><g stroke="#f5ecd2" stroke-width="1.6"><path d="M38 22.1V83M43 22.1V75.5M48 23.5V68M53 25.3V60.5M58 27.2V53M63 28.6V45.5M68 29.1V38"/></g><g stroke="#e8c46a"><path d="M36 88L80 22" stroke-width="6"/><path d="M30 24C44 8 60 36 80 22" stroke-width="7"/><path d="M30 24V88" stroke-width="7"/><path d="M24 90H44" stroke-width="6"/></g></g></svg>
+    <div><b>Heaven Lírics</b><small>Projeção de letras e imagens</small></div>
+  </div>
+  <span id="chip" class="chip">Sem telão externo</span>
+  <div class="row">
+    <label class="btn gold"><svg class="ico" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg><span class="lbl">Importar</span><input id="file" type="file" multiple hidden accept=".mufl,.muf,.json,.txt,.xml,.zip,.gz,image/*,application/zip,application/octet-stream,text/plain"></label>
+    <button id="bWeb"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="lbl">Buscar letra</span></button>
+    <button id="bNew"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">Nova música</span></button>
+    <button id="bSet" aria-label="Ajustes"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">Ajustes</span></button>
+  </div>
+</header>
+
+<div class="app">
+  <aside class="pane lib">
+    <div class="tabs" role="tablist">
+      <button data-tab="list">Culto</button><button data-tab="songs">Músicas</button><button data-tab="imgs">Imagens</button>
+    </div>
+    <input id="search" type="search" placeholder="Buscar por título, artista ou trecho">
+    <div id="libBody"></div>
+  </aside>
+
+  <section class="pane cur">
+    <div class="curHead"><h2 id="curT">Nada aberto</h2><div class="row" id="curActs"></div></div>
+    <div id="slides" class="grid"></div>
+  </section>
+
+  <aside class="pane live">
+    <div class="lvTag"><b><span class="dot"></span>No telão</b><span id="lvInfo">—</span></div>
+    <div class="mon" id="mon"><iframe id="frLive" src="output.html" title="Prévia do telão" tabindex="-1"></iframe></div>
+    <div class="cuts">
+      <button id="bPrev"><svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Anterior</button>
+      <button id="bNext" class="gold">Próxima<svg class="ico" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+      <button id="bBlack">Tela preta</button>
+      <button id="bClear">Ocultar letra</button>
+      <button id="bQuick">Texto rápido</button>
+      <button id="bTv">Modo telão</button>
+    </div>
+    <p class="note" id="hint"></p>
+  </aside>
+</div>
+
+<div id="tv"><iframe id="frTv" src="output.html" title="Telão" tabindex="-1"></iframe><div id="tvTouch"></div>
+  <div id="tvc"><button data-a="prev">Anterior</button><button data-a="black">Preto</button><button data-a="next">Próxima</button><button data-a="exit">Sair</button></div>
+</div>
+
+<dialog id="dEdit">
+  <h3 id="eHead">Música</h3>
+  <div class="two"><label>Título<input id="eTitle" type="text"></label><label>Artista<input id="eArtist" type="text"></label></div>
+  <label>Letra — deixe uma linha em branco entre um slide e outro<textarea id="eLyr"></textarea></label>
+  <p class="note" id="eNote"></p>
+  <div class="dlgBar"><button id="eDel" class="ghost">Excluir música</button><div class="row"><button id="eNo">Cancelar</button><button id="eOk" class="gold">Salvar</button></div></div>
+</dialog>
+
+<dialog id="dWeb">
+  <h3>Buscar letra na internet</h3>
+  <div class="two"><label>Música<input id="wTrack" type="text" placeholder="Ex.: Grande é o Senhor"></label><label>Cantor ou banda (opcional)<input id="wArtist" type="text"></label></div>
+  <div class="row"><button id="wGo" class="gold">Buscar</button><label style="margin:0;display:flex;align-items:center;gap:8px">Linhas por slide<select id="wLines" style="width:auto"><option value="0">Automático</option><option value="2">2</option><option value="4">4</option><option value="6">6</option></select></label></div>
+  <div id="wOut" class="list" style="max-height:46vh;overflow:auto"></div>
+  <p class="note">Letras do LRCLIB, um banco aberto feito por usuários. Pode faltar música brasileira ou vir com erros: confira antes do culto e ajuste em <b>Editar</b>.</p>
+  <div class="dlgBar"><span></span><button id="wNo">Fechar</button></div>
+</dialog>
+
+<dialog id="dBg">
+  <h3 id="bgHead">Escolher fundo</h3>
+  <div id="bgGrid" class="ig" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))"></div>
+  <div class="dlgBar"><button id="bgNone">Sem imagem</button><button id="bgNo">Fechar</button></div>
+</dialog>
+
+<dialog id="dSet">
+  <h3>Ajustes do telão</h3>
+  <div class="two">
+    <label>Fonte<select id="sFont"><option value="system-ui,Roboto,sans-serif">Sem serifa</option><option value="Georgia,'Noto Serif',serif">Com serifa</option><option value="'Roboto Condensed','Arial Narrow',sans-serif-condensed,sans-serif">Condensada</option></select></label>
+    <label>Tamanho do texto<select id="sScale"><option value=".75">Pequeno</option><option value=".9">Médio</option><option value="1">Normal</option><option value="1.15">Grande</option><option value="1.3">Muito grande</option></select></label>
+    <label>Cor do texto<input id="sColor" type="color" value="#ffffff" style="min-height:44px;width:100%"></label>
+    <label>Cor de fundo<input id="sBgc" type="color" value="#000000" style="min-height:44px;width:100%"></label>
+    <label>Escurecer imagem de fundo<select id="sDim"><option value="0">Não</option><option value=".25">Um pouco</option><option value=".45">Bastante</option></select></label>
+    <label>Imagens (slides de imagem)<select id="sFit"><option value="cover">Preencher a tela</option><option value="contain">Imagem inteira</option></select></label>
+    <label>Transição<select id="sFade"><option value="1">Esmaecer</option><option value="0">Corte seco</option></select></label>
+  </div>
+  <label class="chk"><input id="sUpper" type="checkbox"> Letra em MAIÚSCULAS</label>
+  <label class="chk"><input id="sShadow" type="checkbox"> Sombra no texto</label>
+  <div class="row"><button id="sBgImg">Imagem de fundo padrão…</button><span class="note" id="sBgInfo"></span></div>
+  <div class="dlgBar"><button id="sWipe" class="ghost">Apagar toda a biblioteca</button><button id="sOk" class="gold">Pronto</button></div>
+</dialog>
+
+<dialog id="dQuick">
+  <h3>Texto rápido</h3>
+  <label>Aparece no telão na hora, sem salvar<textarea id="qTxt" style="min-height:140px" placeholder="Ex.: Ceia do Senhor — permaneçam sentados"></textarea></label>
+  <div class="dlgBar"><button id="qNo">Cancelar</button><button id="qOk" class="red">Mostrar no telão</button></div>
+</dialog>
+
+<div id="toast" role="status"></div>
+
+<script>
+{
+/* ================= utilidades ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=p=>(p||'x')+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const natCmp=(a,b)=>a.localeCompare(b,'pt-BR',{numeric:true,sensitivity:'base'});
+const NATIVE=window.Native||null;
+function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),ms||3200)}
+function armed(btn,label){if(btn._arm&&Date.now()-btn._arm<3000){btn._arm=0;return true}btn._arm=Date.now();toast(label||'Toque de novo para confirmar');return false}
+
+/* ================= armazenamento ================= */
+let db=null;const mem={kv:new Map(),media:new Map()};
+function openDB(){return new Promise(r=>{try{const q=indexedDB.open('heaven',1);q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('media'))d.createObjectStore('media')};q.onsuccess=()=>{db=q.result;r()};q.onerror=()=>r()}catch(e){r()}})}
+function iget(st,k){return new Promise(r=>{if(!db)return r(mem[st].get(k)??null);try{const q=db.transaction(st).objectStore(st).get(k);q.onsuccess=()=>r(q.result??null);q.onerror=()=>r(null)}catch(e){r(null)}})}
+function iput(st,k,v){mem[st].set(k,v);if(!db)return Promise.resolve();return new Promise(r=>{try{const t=db.transaction(st,'readwrite');t.objectStore(st).put(v,k);t.oncomplete=()=>{mem[st].delete(k);r()};t.onerror=()=>r()}catch(e){r()}})}
+function idel(st,k){mem[st].delete(k);if(!db)return;try{db.transaction(st,'readwrite').objectStore(st).delete(k)}catch(e){}}
+
+const DEF={font:'system-ui,Roboto,sans-serif',scale:1,color:'#ffffff',bgc:'#000000',bgImg:null,dim:0,fit:'cover',fade:true,upper:false,shadow:true};
+const L={songs:[],imgs:[],list:[]};
+let S={...DEF};
+let tab='songs',cur=null,live=null,black=false,hideText=false,quick=null,screenOn=false;
+let saveT=null;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>iput('kv','lib',{songs:L.songs,imgs:L.imgs,list:L.list}),300)}
+function saveSet(){iput('kv','set',S)}
+
+/* ================= mídia ================= */
+const blobCache=new Map(),urlCache=new Map();
+async function getBlob(id){if(!id)return null;if(blobCache.has(id))return blobCache.get(id);const b=await iget('media',id);if(b)blobCache.set(id,b);return b}
+async function mUrl(id){if(urlCache.has(id))return urlCache.get(id);const b=await getBlob(id);if(!b)return null;const u=URL.createObjectURL(b);urlCache.set(id,u);return u}
+async function hydrate(root){for(const im of (root||document).querySelectorAll('img[data-m]')){const id=im.dataset.m;im.removeAttribute('data-m');mUrl(id).then(u=>{if(u)im.src=u})}}
+async function storeImage(blob){
+  let out=blob;
+  try{
+    const bmp=await createImageBitmap(blob);
+    const k=Math.min(1,1920/bmp.width,1920/bmp.height);
+    if(k<1||blob.size>900000||!/jpe?g|png|webp/.test(blob.type)){
+      const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+      c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+      out=await new Promise(r=>c.toBlob(b=>r(b||blob),'image/jpeg',.88));
+    }
+    bmp.close&&bmp.close();
+  }catch(e){if(!/^image\//.test(blob.type))return null}
+  const id=uid('m');blobCache.set(id,out);await iput('media',id,out);return id;
+}
+function delMedia(id){if(!id)return;const used=L.songs.some(s=>s.bg===id||s.slides.some(x=>x.img===id))||L.imgs.some(i=>i.m===id)||S.bgImg===id;if(used)return;idel('media',id);blobCache.delete(id);const u=urlCache.get(id);if(u){URL.revokeObjectURL(u);urlCache.delete(id)}}
+
+/* ================= leitor de arquivos do Holyrics (.mufl / .muf) =================
+   O Holyrics é feito em Java e exporta as músicas em serialização Java (começa com AC ED).
+   Este leitor só lê os dados; nada do arquivo é executado. */
+function javaDeser(u8){
+  const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);let p=0;const H=[];const BASE=0x7e0000;let cnt=0;
+  const u1=()=>u8[p++],u2=()=>{const v=dv.getUint16(p);p+=2;return v},i4=()=>{const v=dv.getInt32(p);p+=4;return v};
+  const i8=()=>{const hi=dv.getInt32(p),lo=dv.getUint32(p+4);p+=8;return hi*4294967296+lo};
+  const mutf=n=>{let s='';const e=p+n;while(p<e){const a=u8[p++];if(a<128)s+=String.fromCharCode(a);else if((a&0xe0)===0xc0)s+=String.fromCharCode(((a&31)<<6)|(u8[p++]&63));else{const b=u8[p++],c=u8[p++];s+=String.fromCharCode(((a&15)<<12)|((b&63)<<6)|(c&63))}}return s};
+  const utf=()=>mutf(u2());
+  if(u2()!==0xaced)throw new Error('Arquivo não reconhecido');u2();
+  function annot(){const out=[];for(;;){const t=u8[p];if(p>=u8.length)throw new Error('Arquivo incompleto');if(t===0x78){p++;return out}if(t===0x77){p++;const n1=u1();p+=n1;continue}if(t===0x7a){p++;const n4=i4();p+=n4;continue}out.push(content())}}
+  function classDesc(){
+    const t=u1();
+    if(t===0x70)return null;
+    if(t===0x71)return H[i4()-BASE];
+    if(t===0x7d){const d={name:'$proxy',fields:[],flags:0};H.push(d);const n=i4();for(let k=0;k<n;k++)utf();annot();d.sup=classDesc();return d}
+    if(t!==0x72)throw new Error('Formato inesperado ('+t+')');
+    const d={name:utf()};p+=8;H.push(d);d.flags=u1();const n=u2();d.fields=[];
+    for(let k=0;k<n;k++){const ty=String.fromCharCode(u1()),nm=utf();if(ty==='L'||ty==='[')content();d.fields.push({ty,nm})}
+    annot();d.sup=classDesc();return d;
+  }
+  function value(ty){
+    switch(ty){
+      case 'B':return dv.getInt8(p++);case 'C':return String.fromCharCode(u2());
+      case 'D':{const v=dv.getFloat64(p);p+=8;return v}case 'F':{const v=dv.getFloat32(p);p+=4;return v}
+      case 'I':return i4();case 'J':return i8();case 'S':{const v=dv.getInt16(p);p+=2;return v}
+      case 'Z':return u1()!==0;default:return content();
+    }
+  }
+  function simplify(o){
+    const c=o.$c||'',objs=(o.$a||[]);
+    if(/^java\.util\.(ArrayList|LinkedList|Vector|Arrays\$ArrayList|concurrent\.CopyOnWriteArrayList)$/.test(c))return objs.length?objs:(o.a||o.elementData||[]);
+    if(/^java\.util\.(HashMap|LinkedHashMap|TreeMap|Hashtable|concurrent\.ConcurrentHashMap)$/.test(c)){const m={};for(let k=0;k+1<objs.length;k+=2)m[String(objs[k])]=objs[k+1];return m}
+    if(/^java\.util\.(HashSet|LinkedHashSet|TreeSet)$/.test(c))return objs;
+    if(/^java\.lang\.(Integer|Long|Short|Byte|Double|Float|Boolean|Character)$/.test(c))return o.value;
+    return o;
+  }
+  function object(){
+    const d=classDesc();const o={$c:d&&d.name};const h=H.length;H.push(o);if(++cnt>3e6)throw new Error('Arquivo grande demais');
+    const chain=[];for(let x=d;x;x=x.sup)chain.unshift(x);
+    for(const x of chain){
+      if(x.flags&4){if(x.flags&8){(o.$a||(o.$a=[])).push(...annot())}else throw new Error('Formato não suportado');continue}
+      for(const f of x.fields)o[f.nm]=value(f.ty);
+      if(x.flags&1){(o.$a||(o.$a=[])).push(...annot())}
+    }
+    const v=simplify(o);H[h]=v;return v;
+  }
+  function array(){
+    const d=classDesc();const h=H.length;H.push(null);const n=i4();const ty=d.name[1];let arr;
+    if(ty==='B'){arr=u8.subarray(p,p+n);p+=n}else{arr=[];for(let k=0;k<n;k++)arr.push(value(ty))}
+    H[h]=arr;return arr;
+  }
+  function content(){
+    const t=u1();
+    switch(t){
+      case 0x70:return null;
+      case 0x71:return H[i4()-BASE];
+      case 0x74:{const s=utf();H.push(s);return s}
+      case 0x7c:{const s=mutf(i8());H.push(s);return s}
+      case 0x73:return object();
+      case 0x75:return array();
+      case 0x76:{const d=classDesc();H.push(d);return d}
+      case 0x72:case 0x7d:p--;return classDesc();
+      case 0x7e:{classDesc();const h=H.length;H.push(null);const s=content();H[h]=s;return s}
+      case 0x79:H.length=0;return content();
+      default:throw new Error('Byte inesperado '+t+' em '+(p-1));
+    }
+  }
+  const out=[];
+  while(p<u8.length){const t=u8[p];if(t===0x77){p++;const n1=u1();p+=n1;continue}if(t===0x7a){p++;const n4=i4();p+=n4;continue}if(t===0x79){p++;H.length=0;continue}out.push(content())}
+  return out;
+}
+
+/* ================= conversão para música ================= */
+function lyricBlocks(ly){
+  if(!ly)return[];
+  if(typeof ly==='string')return ly.replace(/\r/g,'').split(/\n[ \t ]*\n/).map(b=>b.split('\n').map(l=>l.trim()).filter(Boolean).join('\n')).filter(Boolean);
+  if(Array.isArray(ly))return ly.flatMap(lyricBlocks);
+  if(typeof ly==='object'){
+    if(Array.isArray(ly.paragraphs))return ly.paragraphs.map(x=>typeof x==='string'?x:(x&&(x.text||x.lyrics))||'').map(t=>String(t).replace(/\r/g,'').trim()).filter(Boolean);
+    if(typeof ly.text==='string')return lyricBlocks(ly.text);
+    if(typeof ly.lyrics==='string')return lyricBlocks(ly.lyrics);
+  }
+  return[];
+}
+function parseOrder(o,n){
+  let a=Array.isArray(o)?o:(typeof o==='string'&&/\d/.test(o)?o.split(/[^\d]+/).filter(Boolean):null);
+  if(!a||!a.length)return null;a=a.map(Number).filter(Number.isInteger);
+  if(!a.length)return null;
+  const oneBased=!a.includes(0)&&Math.max(...a)<=n;
+  a=a.map(x=>oneBased?x-1:x).filter(x=>x>=0&&x<n);
+  return a.length?a:null;
+}
+const str=v=>typeof v==='string'?v.trim():'';
+function toSong(m){
+  const blocks=lyricBlocks(m.lyrics??m.letra??m.text);
+  if(!blocks.length)return null;
+  const ord=parseOrder(m.order??m.slideOrder,blocks.length)||blocks.map((_,i)=>i);
+  return{id:uid('s'),title:str(m.title)||str(m.name)||'Sem título',artist:str(m.artist)||str(m.author),note:str(m.note),slides:ord.map(i=>({t:blocks[i]})),bg:null};
+}
+function findMusics(root){
+  const out=[],seen=new Set();
+  (function walk(v,d){
+    if(!v||typeof v!=='object'||seen.has(v)||d>12)return;seen.add(v);
+    if(Array.isArray(v)){for(const x of v)walk(x,d+1);return}
+    if(ArrayBuffer.isView(v))return;
+    if(typeof v.title==='string'&&(v.lyrics!=null||v.letra!=null)){if(!v.archived)out.push(v);return}
+    for(const k in v)walk(v[k],d+1);
+  })(root,0);
+  return out;
+}
+function txtSong(name,text){
+  const title=name.replace(/\.[^.]+$/,'').replace(/^.*[\/\\]/,'');
+  const s=toSong({title,lyrics:text});return s;
+}
+function openLyrics(xml){
+  const doc=new DOMParser().parseFromString(xml,'application/xml');
+  const tag=(el,n)=>Array.from(el.getElementsByTagNameNS('*',n));
+  const songs=[];
+  const roots=tag(doc,'song');
+  for(const sg of roots.length?roots:[doc]){
+    const title=(tag(sg,'title')[0]?.textContent||'').trim();
+    const artist=(tag(sg,'author')[0]?.textContent||'').trim();
+    const verses=tag(sg,'verse').map(v=>{
+      const name=v.getAttribute('name')||'';
+      const text=tag(v,'lines').map(ln=>{let s='';ln.childNodes.forEach(function w(n){if(n.nodeType===3)s+=n.nodeValue;else if(n.localName==='br')s+='\n';else if(n.localName!=='comment')n.childNodes.forEach(w)});return s.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')}).join('\n');
+      return{name,text};
+    }).filter(v=>v.text);
+    if(!verses.length)continue;
+    let ord=(tag(sg,'verseOrder')[0]?.textContent||'').trim().split(/\s+/).filter(Boolean);
+    let slides=ord.length?ord.map(n=>verses.find(v=>v.name===n)).filter(Boolean).map(v=>({t:v.text})):[];
+    if(!slides.length)slides=verses.map(v=>({t:v.text}));
+    songs.push({id:uid('s'),title:title||'Sem título',artist,note:'',slides,bg:null});
+  }
+  return songs;
+}
+function decodeText(u8){
+  let s=new TextDecoder('utf-8').decode(u8);
+  if(s.includes('\ufffd')){try{s=new TextDecoder('windows-1252').decode(u8)}catch(e){}}
+  return s.replace(/^﻿/,'');
+}
+async function inflate(u8,fmt){return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream(fmt))).arrayBuffer())}
+
+/* ================= ZIP (pacotes) ================= */
+async function unzip(u8){
+  const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
+  let e=-1;for(let i=u8.length-22;i>=Math.max(0,u8.length-65557);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}
+  if(e<0)throw new Error('ZIP inválido');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const out=[];
+  for(let k=0;k<n;k++){
+    if(dv.getUint32(p,true)!==0x02014b50)break;
+    const flags=dv.getUint16(p+8,true),method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true);
+    const nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
+    const nb=u8.subarray(p+46,p+46+nl);let name;
+    if(flags&0x800)name=new TextDecoder('utf-8').decode(nb);else{try{name=new TextDecoder('utf-8',{fatal:true}).decode(nb)}catch(x){name=new TextDecoder('windows-1252').decode(nb)}}
+    p+=46+nl+xl+cl;
+    if(name.endsWith('/')||/(^|\/)(__MACOSX|\.)/.test(name)||/Thumbs\.db$/i.test(name))continue;
+    const lnl=dv.getUint16(off+26,true),lxl=dv.getUint16(off+28,true);const st=off+30+lnl+lxl;
+    out.push({name,method,data:u8.subarray(st,st+csize)});
+  }
+  return out;
+}
+const IMG_EXT=/\.(jpe?g|png|webp|gif|bmp)$/i,LYR_EXT=/\.(mufl|muf|json|txt|xml|gz)$/i;
+function sniff(name,u8){
+  const b=u8;const n=name.toLowerCase();
+  if(b[0]===0x50&&b[1]===0x4b&&b[2]===3&&b[3]===4)return'zip';
+  if(b[0]===0x1f&&b[1]===0x8b)return'gz';
+  if(b[0]===0xac&&b[1]===0xed)return'java';
+  if((b[0]===0xff&&b[1]===0xd8)||(b[0]===0x89&&b[1]===0x50)||(b[0]===0x47&&b[1]===0x49&&b[2]===0x46)||(b[0]===0x52&&b[1]===0x49&&b[8]===0x57&&b[9]===0x45)||(b[0]===0x42&&b[1]===0x4d&&IMG_EXT.test(n)))return'img';
+  let i=0;if(b[0]===0xef&&b[1]===0xbb&&b[2]===0xbf)i=3;while(i<b.length&&i<64&&(b[i]===32||b[i]===10||b[i]===13||b[i]===9))i++;
+  if(b[i]===0x5b||b[i]===0x7b)return'json';
+  if(b[i]===0x3c)return'xml';
+  return'txt';
+}
+async function importBytes(name,u8,acc,depth,folder){
+  const k=sniff(name,u8);
+  try{
+    if(k==='zip'){if(depth>2)return;await importZip(name,u8,acc,depth);return}
+    if(k==='gz'){await importBytes(name.replace(/\.gz$/i,''),await inflate(u8,'gzip'),acc,depth+1,folder);return}
+    if(k==='img'){const id=await storeImage(new Blob([u8],{type:mimeOf(name)}));if(id){acc.images.push({id,name,folder})}return}
+    let songs=[];
+    if(k==='java')songs=findMusics(javaDeser(u8)).map(toSong);
+    else if(k==='json'){const j=JSON.parse(decodeText(u8));if(j&&j.heavenLirics){await restore(j,acc);return}songs=findMusics(j).map(toSong)}
+    else if(k==='xml'){const t=decodeText(u8);songs=/openlyrics|<song[\s>]/i.test(t)?openLyrics(t):[txtSong(name,t.replace(/<[^>]+>/g,''))]}
+    else songs=[txtSong(name,decodeText(u8))];
+    for(const s of songs)if(s){s.folder=folder;acc.songs.push(s)}
+  }catch(e){acc.errors.push(name.replace(/^.*\//,'')+': '+e.message)}
+}
+function mimeOf(n){n=n.toLowerCase();return n.endsWith('.png')?'image/png':n.endsWith('.webp')?'image/webp':n.endsWith('.gif')?'image/gif':n.endsWith('.bmp')?'image/bmp':'image/jpeg'}
+async function importZip(name,u8,acc,depth){
+  const base=name.replace(/^.*[\/\\]/,'').replace(/\.zip$/i,'');
+  const ents=(await unzip(u8)).sort((a,b)=>natCmp(a.name,b.name));
+  const imgsBefore=acc.images.length,songsBefore=acc.songs.length;let done=0;
+  for(const en of ents){
+    const isImg=IMG_EXT.test(en.name),isLyr=LYR_EXT.test(en.name)||/\.zip$/i.test(en.name);
+    if(!isImg&&!isLyr)continue;
+    let data=en.data;
+    if(en.method===8)data=await inflate(data,'deflate-raw');else if(en.method!==0){acc.errors.push(en.name+': compressão não suportada');continue}
+    const dir=en.name.includes('/')?en.name.slice(0,en.name.lastIndexOf('/')):'';
+    await importBytes(en.name,data,acc,depth+1,base+'/'+dir);
+    if(++done%10===0)toast('Lendo pacote… '+done+' arquivos',1500);
+  }
+  // imagens de cada pasta viram uma música feita de imagens; 1 imagem + letra na mesma pasta = fundo da letra
+  const newImgs=acc.images.splice(imgsBefore);const groups=new Map();
+  for(const im of newImgs){if(!groups.has(im.folder))groups.set(im.folder,[]);groups.get(im.folder).push(im)}
+  for(const [folder,ims] of groups){
+    const songsHere=acc.songs.slice(songsBefore).filter(s=>s.folder===folder);
+    if(songsHere.length&&ims.length===1){songsHere.forEach(s=>s.bg=ims[0].id);continue}
+    const t=folder.split('/').filter(Boolean).pop()||base;
+    acc.songs.push({id:uid('s'),title:t,artist:'',note:'Pacote de imagens',slides:ims.map(im=>({t:'',img:im.id})),bg:null,folder});
+  }
+}
+async function restore(j,acc){
+  for(const s of j.songs||[])acc.songs.push(s);
+  for(const i of j.imgs||[])acc.loose.push(i);
+}
+async function importFiles(files){
+  const acc={songs:[],images:[],loose:[],errors:[]};
+  toast('Importando '+files.length+' arquivo(s)…',60000);
+  for(const f of files){
+    try{const u8=new Uint8Array(await f.arrayBuffer());await importBytes(f.name||'arquivo',u8,acc,0,'')}
+    catch(e){acc.errors.push((f.name||'arquivo')+': '+e.message)}
+  }
+  const key=s=>s.slides.some(x=>x.img)?null:norm(s.title)+'|'+norm(s.slides.map(x=>x.t).join('|')).replace(/\W+/g,'');
+  const have=new Set(L.songs.map(key));let dup=0;
+  acc.songs=acc.songs.filter(s=>{delete s.folder;const k=key(s);if(k&&have.has(k)){dup++;return false}if(k)have.add(k);return true});
+  for(const s of acc.songs)L.songs.push(s);
+  for(const im of acc.images)L.imgs.push({id:uid('i'),name:im.name.replace(/^.*\//,''),m:im.id});
+  for(const im of acc.loose)L.imgs.push(im);
+  save();
+  if(acc.songs.length){tab='songs';open({kind:'song',id:acc.songs[0].id})}else if(acc.images.length){tab='imgs';open({kind:'imgs'})}
+  render();
+  const parts=[];if(acc.songs.length)parts.push(acc.songs.length+' música(s)');if(acc.images.length)parts.push(acc.images.length+' imagem(ns)');
+  toast(parts.length?'Importado: '+parts.join(' e ')+(dup?' ('+dup+' repetida(s) ignorada(s))':'')+(acc.errors.length?' — '+acc.errors.length+' com erro':''):'Nada importado'+(acc.errors[0]?': '+acc.errors[0]:''),5000);
+  if(acc.errors.length)console.warn(acc.errors);
+}
+
+/* ================= tela ================= */
+function songById(id){return L.songs.find(s=>s.id===id)}
+function curItems(){
+  if(!cur)return[];
+  if(cur.kind==='song'){const s=songById(cur.id);return s?s.slides.map(x=>({t:x.t,img:x.img||null,bg:s.bg||S.bgImg})):[]}
+  if(cur.kind==='imgs')return L.imgs.map(i=>({t:'',img:i.m}));
+  return[];
+}
+function liveItems(){if(!live)return[];const save=cur;cur=live;const it=curItems();cur=save;return it}
+function sameItem(a,b){return a&&b&&a.kind===b.kind&&a.id===b.id}
+function open(item){cur=item;renderCur()}
+
+function renderLib(){
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  $('#search').style.display=tab==='songs'?'':'none';
+  const body=$('#libBody');let h='';
+  if(tab==='songs'){
+    const q=norm($('#search').value);
+    let arr=L.songs;if(q)arr=arr.filter(s=>norm(s.title+' '+s.artist+' '+(s.note||'')).includes(q)||(q.length>3&&norm(s.slides.map(x=>x.t).join(' ')).includes(q)));
+    arr=[...arr].sort((a,b)=>natCmp(a.title,b.title));const more=arr.length-300;arr=arr.slice(0,300);
+    h=arr.length?'<div class="list">'+arr.map(s=>`<div class="it${cur&&cur.id===s.id?' sel':''}${live&&live.id===s.id?' lv':''}"><button data-open="${esc(s.id)}"><span class="t">${esc(s.title)}</span><span class="s">${esc([s.artist,s.slides.length+' slides'].filter(Boolean).join(' · '))}</span></button><button class="sm" data-add="${esc(s.id)}" aria-label="Adicionar ao culto">+</button></div>`).join('')+'</div>'+(more>0?`<p class="note">Mais ${more} — refine a busca.</p>`:'')
+      :`<div class="empty" style="margin-top:10px">${q?'Nenhuma música encontrada.':'Nenhuma música ainda.<br>Toque em <b>Importar</b> e escolha arquivos do Holyrics (.mufl, .muf, JSON), TXT, OpenLyrics ou um pacote .zip de imagens.'}</div>`;
+  }else if(tab==='list'){
+    const arr=L.list.map(x=>({x,s:songById(x)})).filter(o=>o.s);
+    h=arr.length?'<div class="list">'+arr.map((o,i)=>`<div class="it${cur&&cur.id===o.s.id?' sel':''}${live&&live.id===o.s.id?' lv':''}"><button data-open="${esc(o.s.id)}"><span class="t">${i+1}. ${esc(o.s.title)}</span><span class="s">${esc(o.s.artist||o.s.slides.length+' slides')}</span></button><button class="sm" data-up="${i}" aria-label="Subir">↑</button><button class="sm" data-rm="${i}" aria-label="Tirar do culto">×</button></div>`).join('')+'</div>'
+      :'<div class="empty" style="margin-top:10px">A lista do culto está vazia.<br>Em <b>Músicas</b>, toque em <b>+</b> para montar a ordem do culto.</div>';
+  }else{
+    h=L.imgs.length?'<div class="ig">'+L.imgs.map(i=>`<div class="ti${live&&live.kind==='imgs'&&liveItems()[live.i]?.img===i.m?' lv':''}"><button style="all:unset;display:block;width:100%;height:100%;cursor:pointer" data-img="${esc(i.id)}" aria-label="${esc(i.name)}"><img data-m="${esc(i.m)}" alt=""></button><button class="x" data-delimg="${esc(i.id)}" aria-label="Excluir imagem">×</button></div>`).join('')+'</div>'
+      :'<div class="empty" style="margin-top:10px">Nenhuma imagem.<br>Use <b>Importar</b> para trazer fotos, avisos e fundos.</div>';
+  }
+  body.innerHTML=h;hydrate(body);
+}
+function renderCur(){
+  const acts=$('#curActs'),g=$('#slides');
+  if(!cur){$('#curT').innerHTML='Nada aberto<small>Escolha uma música ou imagem na biblioteca</small>';acts.innerHTML='';g.innerHTML='';return}
+  if(cur.kind==='song'){
+    const s=songById(cur.id);if(!s){cur=null;return renderCur()}
+    $('#curT').innerHTML=esc(s.title)+`<small>${esc([s.artist,s.note].filter(Boolean).join(' · ')||' ')}</small>`;
+    acts.innerHTML=`<button data-act="add">+ Culto</button><button data-act="bg">Fundo</button><button data-act="edit">Editar</button>`;
+  }else{
+    $('#curT').innerHTML='Imagens<small>'+L.imgs.length+' na biblioteca</small>';acts.innerHTML='';
+  }
+  const items=curItems();const isLive=sameItem(cur,live);
+  g.innerHTML=items.length?items.map((x,i)=>`<button class="card${x.img?' pic':''}${isLive&&live.i===i?' lv':''}" data-go="${i}"><span class="n">${i+1}</span>${(x.img||x.bg)?`<img data-m="${esc(x.img||x.bg)}" alt="">`:''}${x.t?`<span class="tx">${esc(x.t)}</span>`:''}</button>`).join('')
+    :'<div class="empty" style="grid-column:1/-1">Sem slides.</div>';
+  hydrate(g);
+}
+function renderLive(){
+  const it=liveItems();
+  $('#lvInfo').textContent=black?'Tela preta':quick?'Texto rápido':!live?'Vazio':(live.kind==='song'?(songById(live.id)?.title||''):'Imagem')+(it.length?` · ${live.i+1}/${it.length}`:'')+(hideText?' · letra oculta':'');
+  $('#bBlack').classList.toggle('on-b',black);$('#bClear').classList.toggle('on-b',hideText);
+  const c=$('#chip');c.classList.toggle('on',screenOn);c.textContent=screenOn?'Telão HDMI ativo':'Sem telão externo';
+  $('#hint').textContent=screenOn?'O telão mostra só a projeção. Toque num slide para enviar.':'Sem segunda tela: conecte por HDMI (o app projeta separado) ou espelhe a tela e use Modo telão.';
+}
+function render(){renderLib();renderCur();renderLive()}
+
+/* ================= ao vivo ================= */
+function buildState(){
+  const s={font:S.font,scale:S.scale,color:S.color,bgc:S.bgc,dim:S.dim,fit:S.fit,fade:S.fade,upper:S.upper,shadow:S.shadow};
+  if(black)return{m:'black',s};
+  if(quick)return{m:hideText?'clear':'slide',t:quick,bg:S.bgImg,s};
+  const it=liveItems()[live?live.i:-1];
+  if(!it)return{m:'clear',bg:S.bgImg,s};
+  return{m:hideText?'clear':'slide',t:it.t||'',img:it.img||null,bg:it.img?null:(it.bg||null),s};
+}
+let lastSent=null;
+async function send(){
+  const st=buildState();lastSent=st;
+  const ids=[st.img,st.bg].filter(Boolean);const blobs={};
+  for(const id of ids){const b=await getBlob(id);if(b)blobs[id]=b}
+  if(lastSent!==st)return;
+  for(const f of [$('#frLive'),$('#frTv')]){try{f.contentWindow.postMessage({hl:1,st,blobs},'*')}catch(e){}}
+  if(NATIVE&&NATIVE.present){try{NATIVE.present(JSON.stringify(st))}catch(e){}}
+}
+function go(i,item){
+  item=item||cur;if(!item)return;
+  const save=cur;cur=item;const n=curItems().length;cur=save;if(!n)return;
+  live={kind:item.kind,id:item.id,i:Math.max(0,Math.min(i,n-1))};black=false;quick=null;
+  send();renderLive();renderCur();renderLib();
+  const el=document.querySelector('.card.lv');if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function step(d){
+  if(!live){if(cur)go(0);return}
+  const n=liveItems().length;const j=live.i+d;
+  if(j>=n&&d>0&&live.kind==='song'){const li=L.list.indexOf(live.id);if(li>=0&&li+1<L.list.length){const nx={kind:'song',id:L.list[li+1]};open(nx);go(0,nx);toast('Próxima do culto: '+(songById(nx.id)?.title||''));return}}
+  if(j<0||j>=n)return;go(j,live);
+}
+window.addEventListener('message',e=>{if(e.data&&e.data.hlReady)send()});
+
+/* ================= eventos ================= */
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.tab;if(tab==='imgs')open({kind:'imgs'});renderLib()};
+$('#search').oninput=()=>renderLib();
+$('#libBody').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.open){open({kind:'song',id:d.open});renderLib()}
+  else if(d.add){if(!L.list.includes(d.add)){L.list.push(d.add);save();toast('Adicionada ao culto')}else toast('Já está no culto')}
+  else if(d.up!=null){const i=+d.up;if(i>0){[L.list[i-1],L.list[i]]=[L.list[i],L.list[i-1]];save();renderLib()}}
+  else if(d.rm!=null){L.list.splice(+d.rm,1);save();renderLib()}
+  else if(d.img){open({kind:'imgs'});const i=L.imgs.findIndex(x=>x.id===d.img);go(i,{kind:'imgs'})}
+  else if(d.delimg){if(!armed(b,'Toque de novo no × para excluir'))return;const i=L.imgs.findIndex(x=>x.id===d.delimg);if(i>=0){const m=L.imgs[i].m;L.imgs.splice(i,1);delMedia(m);if(live&&live.kind==='imgs')live=null;save();render();send()}}
+};
+$('#slides').onclick=e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)};
+$('#curActs').onclick=e=>{const a=e.target.closest('button')?.dataset.act;if(!a||!cur)return;
+  if(a==='add'){if(!L.list.includes(cur.id)){L.list.push(cur.id);save();toast('Adicionada ao culto')}else toast('Já está no culto')}
+  else if(a==='edit')editSong(cur.id);else if(a==='bg')pickBg('song')};
+$('#bNext').onclick=()=>step(1);$('#bPrev').onclick=()=>step(-1);
+$('#bBlack').onclick=()=>{black=!black;send();renderLive()};
+$('#bClear').onclick=()=>{hideText=!hideText;send();renderLive()};
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea,select')||document.querySelector('dialog[open]'))return;
+  if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();step(1)}
+  else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();step(-1)}
+  else if(e.key==='b'||e.key==='B'||e.key==='.'){black=!black;send();renderLive()}
+  else if(e.key==='Escape')closeTv();
+});
+$('#file').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)importFiles(f)};
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{e.preventDefault();const f=[...(e.dataTransfer?.files||[])];if(f.length)importFiles(f)});
+
+/* editar música */
+let editing=null;
+function editSong(id){
+  const s=id?songById(id):null;editing=id||null;
+  $('#eHead').textContent=s?'Editar música':'Nova música';
+  $('#eTitle').value=s?s.title:'';$('#eArtist').value=s?s.artist:'';
+  const hasImg=s&&s.slides.some(x=>x.img);
+  $('#eLyr').value=s?s.slides.filter(x=>!x.img).map(x=>x.t).join('\n\n'):'';
+  $('#eLyr').disabled=!!hasImg;$('#eNote').textContent=hasImg?'Esta música é feita de imagens: aqui você muda só o título e o artista.':'';
+  $('#eDel').style.visibility=s?'visible':'hidden';
+  $('#dEdit').showModal();
+}
+$('#bNew').onclick=()=>editSong(null);
+$('#eNo').onclick=()=>$('#dEdit').close();
+$('#eOk').onclick=()=>{
+  const title=$('#eTitle').value.trim()||'Sem título',artist=$('#eArtist').value.trim();
+  let s=editing?songById(editing):null;
+  if(s){s.title=title;s.artist=artist;if(!$('#eLyr').disabled){const ns=toSong({lyrics:$('#eLyr').value});s.slides=ns?ns.slides:[]}}
+  else{s=toSong({title,lyrics:$('#eLyr').value})||{id:uid('s'),title,artist,slides:[],bg:null};s.artist=artist;L.songs.push(s)}
+  save();$('#dEdit').close();open({kind:'song',id:s.id});tab='songs';render();if(live&&live.id===s.id)send();
+};
+$('#eDel').onclick=e=>{if(!armed(e.currentTarget,'Toque de novo em “Excluir música” para confirmar'))return;
+  const i=L.songs.findIndex(x=>x.id===editing);if(i<0)return;const s=L.songs[i];L.songs.splice(i,1);
+  L.list=L.list.filter(x=>x!==s.id);s.slides.forEach(x=>x.img&&delMedia(x.img));
+  if(live&&live.id===s.id){live=null;send()}cur=null;save();$('#dEdit').close();render()};
+
+/* busca de letras (LRCLIB) */
+const httpWait=new Map();let httpSeq=0;
+window.hlHttp=(id,status,body)=>{const w=httpWait.get(id);if(!w)return;httpWait.delete(id);status>=200&&status<300?w.ok(body):w.err(new Error(status?'Erro '+status:body||'Sem conexão'))};
+function httpGet(url){
+  if(NATIVE&&NATIVE.httpGet)return new Promise((ok,err)=>{const id='h'+(++httpSeq);httpWait.set(id,{ok,err});NATIVE.httpGet(url,id);setTimeout(()=>{if(httpWait.has(id)){httpWait.delete(id);err(new Error('Demorou demais'))}},20000)});
+  return fetch(url).then(r=>{if(!r.ok)throw new Error('Erro '+r.status);return r.text()});
+}
+let webRes=[];
+function chunkLyrics(text,per){
+  const blocks=text.replace(/\r/g,'').split(/\n[ \t]*\n/).map(b=>b.split('\n').map(l=>l.trim()).filter(Boolean)).filter(b=>b.length);
+  const out=[];
+  for(const b of blocks){const n=per||(b.length>6?4:b.length);for(let i=0;i<b.length;i+=n)out.push(b.slice(i,i+n).join('\n'))}
+  return out;
+}
+$('#bWeb').onclick=()=>{$('#dWeb').showModal();$('#wTrack').focus()};
+$('#wNo').onclick=()=>$('#dWeb').close();
+for(const id of ['#wTrack','#wArtist'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();webSearch()}});
+$('#wGo').onclick=webSearch;
+async function webSearch(){
+  const t=$('#wTrack').value.trim(),a=$('#wArtist').value.trim();if(!t){$('#wTrack').focus();return}
+  const out=$('#wOut');out.innerHTML='<p class="note">Buscando…</p>';
+  const qs=a?'track_name='+encodeURIComponent(t)+'&artist_name='+encodeURIComponent(a):'q='+encodeURIComponent(t);
+  try{
+    let arr=JSON.parse(await httpGet('https://lrclib.net/api/search?'+qs));
+    if(a&&!arr.length)arr=JSON.parse(await httpGet('https://lrclib.net/api/search?q='+encodeURIComponent(t+' '+a)));
+    const seen=new Set();
+    webRes=(Array.isArray(arr)?arr:[]).filter(r=>r&&r.plainLyrics&&!r.instrumental).filter(r=>{const k=norm(r.trackName+'|'+r.artistName+'|'+r.plainLyrics.slice(0,80));if(seen.has(k))return false;seen.add(k);return true}).slice(0,25);
+    out.innerHTML=webRes.length?webRes.map((r,i)=>`<div class="it"><button data-wv="${i}"><span class="t">${esc(r.trackName)}</span><span class="s">${esc([r.artistName,r.albumName].filter(Boolean).join(' · '))}</span></button><button class="sm gold" data-wa="${i}" aria-label="Adicionar">+</button></div>`).join('')
+      :'<p class="note">Nada encontrado. Tente só o nome da música, outra grafia, ou cole a letra em <b>Nova música</b>.</p>';
+  }catch(e){
+    out.innerHTML='<p class="note">Não consegui buscar ('+esc(e.message)+'). Verifique a internet do tablet.'+(NATIVE?'':' Nesta versão de navegador a busca pode ser bloqueada; no app Android ela funciona.')+'</p>';
+  }
+}
+$('#wOut').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.wv!=null){const r=webRes[+b.dataset.wv];const it=b.parentNode;const pv=it.nextElementSibling;
+    if(pv&&pv.classList.contains('pv')){pv.remove();return}
+    it.insertAdjacentHTML('afterend',`<pre class="pv" style="white-space:pre-wrap;font:14px/1.4 system-ui,sans-serif;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px;margin:0;max-height:220px;overflow:auto">${esc(r.plainLyrics)}</pre>`);return}
+  if(b.dataset.wa!=null){
+    const r=webRes[+b.dataset.wa];const slides=chunkLyrics(r.plainLyrics,+$('#wLines').value).map(t=>({t}));if(!slides.length)return;
+    const dupe=L.songs.find(s=>norm(s.title)===norm(r.trackName)&&norm(s.artist)===norm(r.artistName));
+    if(dupe&&!armed(b,'Essa música já está na biblioteca. Toque de novo para adicionar mesmo assim'))return;
+    const s={id:uid('s'),title:r.trackName||'Sem título',artist:r.artistName||'',note:'',slides,bg:null};
+    L.songs.push(s);save();tab='songs';open({kind:'song',id:s.id});render();
+    b.textContent='✓';b.disabled=true;toast('Adicionada: '+s.title);
+  }
+};
+
+/* fundo */
+let bgTarget=null;
+function pickBg(target){
+  bgTarget=target;$('#bgHead').textContent=target==='song'?'Fundo desta música':'Fundo padrão';
+  const g=$('#bgGrid');g.innerHTML=L.imgs.length?L.imgs.map(i=>`<button class="ti" data-m2="${esc(i.m)}"><img data-m="${esc(i.m)}" alt=""></button>`).join(''):'<p class="note">Importe imagens primeiro (aba Imagens).</p>';
+  hydrate(g);$('#dBg').showModal();
+}
+$('#bgGrid').onclick=e=>{const b=e.target.closest('[data-m2]');if(b)setBg(b.dataset.m2)};
+$('#bgNone').onclick=()=>setBg(null);$('#bgNo').onclick=()=>$('#dBg').close();
+function setBg(m){
+  if(bgTarget==='song'){const s=cur&&songById(cur.id);if(s){s.bg=m;save()}}else{S.bgImg=m;saveSet();setInfo()}
+  $('#dBg').close();renderCur();send();
+}
+
+/* ajustes */
+function setInfo(){$('#sBgInfo').textContent=S.bgImg?'Definida':'Nenhuma'}
+$('#bSet').onclick=()=>{
+  $('#sFont').value=S.font;$('#sScale').value=String(S.scale);$('#sColor').value=S.color;$('#sBgc').value=S.bgc;$('#sDim').value=String(S.dim);
+  $('#sFit').value=S.fit;$('#sFade').value=S.fade?'1':'0';$('#sUpper').checked=S.upper;$('#sShadow').checked=S.shadow;setInfo();$('#dSet').showModal();
+};
+for(const id of ['#sFont','#sScale','#sColor','#sBgc','#sDim','#sFit','#sFade','#sUpper','#sShadow'])$(id).addEventListener('input',()=>{
+  S.font=$('#sFont').value;S.scale=+$('#sScale').value;S.color=$('#sColor').value;S.bgc=$('#sBgc').value;S.dim=+$('#sDim').value;
+  S.fit=$('#sFit').value;S.fade=$('#sFade').value==='1';S.upper=$('#sUpper').checked;S.shadow=$('#sShadow').checked;saveSet();send();
+});
+$('#sBgImg').onclick=()=>{$('#dSet').close();pickBg('default')};
+$('#sOk').onclick=()=>$('#dSet').close();
+$('#sWipe').onclick=e=>{if(!armed(e.currentTarget,'Toque de novo para apagar TUDO (músicas e imagens)'))return;
+  L.songs=[];L.imgs=[];L.list=[];cur=null;live=null;S.bgImg=null;saveSet();save();
+  try{db&&db.transaction('media','readwrite').objectStore('media').clear()}catch(x){}
+  $('#dSet').close();render();send();toast('Biblioteca apagada')};
+
+/* texto rápido */
+$('#bQuick').onclick=()=>{$('#dQuick').showModal();$('#qTxt').focus()};
+$('#qNo').onclick=()=>$('#dQuick').close();
+$('#qOk').onclick=()=>{const t=$('#qTxt').value.trim();if(!t)return;quick=t;black=false;hideText=false;$('#dQuick').close();send();renderLive();renderCur()};
+
+/* modo telão (espelhamento) */
+const tv=$('#tv'),tvc=$('#tvc');let hideT,sx=0,sy=0;
+function flash(){tvc.classList.add('show');clearTimeout(hideT);hideT=setTimeout(()=>tvc.classList.remove('show'),2500)}
+function openTv(){tv.classList.add('open');send();if(NATIVE&&NATIVE.immersive)try{NATIVE.immersive(true)}catch(e){}else{try{tv.requestFullscreen().catch(()=>{})}catch(e){}}flash();toast('Arraste para o lado para passar. Toque para ver os botões.')}
+function closeTv(){if(!tv.classList.contains('open'))return;tv.classList.remove('open');if(NATIVE&&NATIVE.immersive)try{NATIVE.immersive(false)}catch(e){}else{try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}}
+$('#bTv').onclick=openTv;
+$('#tvTouch').addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});
+$('#tvTouch').addEventListener('pointerup',e=>{const dx=e.clientX-sx;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(e.clientY-sy))step(dx<0?1:-1);else flash()});
+tvc.onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;flash();if(a==='next')step(1);else if(a==='prev')step(-1);else if(a==='black'){black=!black;send();renderLive()}else closeTv()};
+
+/* monitor em escala */
+const mon=$('#mon'),fr=$('#frLive');
+const ro=new ResizeObserver(()=>{fr.style.transform='scale('+(mon.clientWidth/1920)+')'});ro.observe(mon);
+
+/* ponte com o app Android */
+window.hlScreen=(on)=>{screenOn=!!on;renderLive();if(on){closeTv();send()}};
+window.hlIncoming=async(list)=>{
+  const files=[];
+  for(const it of list||[]){try{const r=await fetch(it.url);const b=await r.blob();files.push(new File([b],it.name||'arquivo'))}catch(e){toast('Não consegui abrir '+(it.name||'o arquivo'))}}
+  if(files.length)importFiles(files);
+};
+window.hlBack=()=>{const d=document.querySelector('dialog[open]');if(d){d.close();return true}if(tv.classList.contains('open')){closeTv();return true}return false};
+
+/* exemplo inicial */
+async function seed(){
+  const c=document.createElement('canvas');c.width=1920;c.height=1080;const g=c.getContext('2d');
+  const gr=g.createLinearGradient(0,0,0,1080);gr.addColorStop(0,'#1d2246');gr.addColorStop(1,'#0b0d1c');g.fillStyle=gr;g.fillRect(0,0,1920,1080);
+  g.fillStyle='#e8c46a';g.textAlign='center';g.font='700 130px system-ui,sans-serif';g.fillText('Sejam bem-vindos',960,560);
+  g.font='400 52px system-ui,sans-serif';g.fillStyle='#cfd3ea';g.fillText('Imagem de exemplo',960,660);
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));const m=b?await storeImage(b):null;
+  if(m)L.imgs.push({id:uid('i'),name:'Boas-vindas (exemplo)',m});
+  const s=toSong({title:'Música de exemplo',lyrics:'Esta é uma letra de exemplo\nCada bloco vira um slide\n\nDeixe uma linha em branco\nPara criar o próximo slide\n\nImporte suas músicas do Holyrics\nem Importar, no topo da tela'});
+  s.artist='Heaven Lírics';L.songs.push(s);L.list.push(s.id);save();cur={kind:'song',id:s.id};
+}
+
+/* início */
+(async()=>{
+  await openDB();
+  const lib=await iget('kv','lib');const set=await iget('kv','set');
+  if(set)S={...DEF,...set};
+  if(lib&&(lib.songs?.length||lib.imgs?.length)){L.songs=lib.songs||[];L.imgs=lib.imgs||[];L.list=lib.list||[]}
+  else await seed();
+  try{if(NATIVE&&NATIVE.hasScreen)screenOn=!!NATIVE.hasScreen()}catch(e){}
+  render();send();
+  try{if(NATIVE&&NATIVE.pending){const p=JSON.parse(NATIVE.pending()||'[]');if(p.length)hlIncoming(p)}}catch(e){}
+})();
+}
+</script>
+</body>
+</html>

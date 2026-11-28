@@ -2,23 +2,17 @@ name: Gerar APK do Heaven Lirics
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Abrir o projeto (se foi enviado como .zip)
-        run: |
-          if [ ! -f settings.gradle ]; then
-            Z=$(ls *.zip | head -1)
-            unzip -o -q "$Z" -d _proj
-            D=$(dirname "$(find _proj -name settings.gradle | head -1)")
-            cp -r "$D"/. .
-          fi
-          ls
 
       - uses: actions/setup-java@v4
         with:
@@ -34,6 +28,17 @@ jobs:
 
       - name: Renomear
         run: cp app/build/outputs/apk/release/app-release.apk HeavenLirics.apk
+
+      - name: Publicar o APK para download direto
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Heaven Lírics 1.0.${{ github.run_number }}
+          body: |
+            Baixe o **HeavenLirics.apk** abaixo e abra no tablet para instalar ou atualizar.
+            Gerado automaticamente a partir de ${{ github.sha }}.
+          files: HeavenLirics.apk
+          make_latest: true
 
       - uses: actions/upload-artifact@v4
         with:

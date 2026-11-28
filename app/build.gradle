@@ -1,0 +1,46 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.heavenlirics.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.heavenlirics.app'
+        minSdk 24
+        targetSdk 34
+        // cada compilação no GitHub ganha um número novo, para instalar por cima da anterior
+        def run = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+        versionCode run
+        versionName "1.0.${run}"
+    }
+
+    // chave fixa: todas as versões têm a mesma assinatura e atualizam por cima
+    signingConfigs {
+        heaven {
+            storeFile file('heaven-lirics.p12')
+            storeType 'pkcs12'
+            storePassword 'nJdP-AUEXPWPCWcWrktDKeNk'
+            keyAlias 'heaven'
+            keyPassword 'nJdP-AUEXPWPCWcWrktDKeNk'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.heaven
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
