@@ -177,14 +177,41 @@ public class MainActivity extends Activity {
     // ---------------- segunda tela (HDMI) ----------------
 
     private final DisplayManager.DisplayListener listener = new DisplayManager.DisplayListener() {
-        @Override public void onDisplayAdded(int id) { updatePresentation(); }
+        @Override public void onDisplayAdded(int id) {
+            // HDMI conectado: o usuário volta a projetar separado, e o app avisa qual tela achou
+            mirror = false;
+            updatePresentation();
+            if (screenOn) announce = true;
+            notifyScreen();
+        }
         @Override public void onDisplayRemoved(int id) { updatePresentation(); }
-        @Override public void onDisplayChanged(int id) { }
+        @Override public void onDisplayChanged(int id) { if (pres != null && pres.getDisplay().getDisplayId() == id) notifyScreen(); }
     };
 
+    private volatile boolean mirror = false;   // usuário preferiu espelhar a tela
+    private volatile int wanted = -1;          // tela escolhida à mão (-1 = automático)
+    private boolean announce = false;
+
+    /** Telas além da do tablet: primeiro as marcadas para apresentação (HDMI, sem fio), depois qualquer outra. */
+    private List<Display> externalDisplays() {
+        List<Display> out = new ArrayList<>();
+        for (Display d : dm.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION)) out.add(d);
+        for (Display d : dm.getDisplays()) {
+            if (d.getDisplayId() == Display.DEFAULT_DISPLAY) continue;
+            boolean have = false;
+            for (Display x : out) if (x.getDisplayId() == d.getDisplayId()) have = true;
+            if (!have && d.isValid()) out.add(d);
+        }
+        return out;
+    }
+
     private void updatePresentation() {
-        Display[] ds = dm.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION);
-        Display d = ds.length > 0 ? ds[0] : null;
+        List<Display> ds = externalDisplays();
+        Display d = null;
+        if (!mirror) {
+            for (Display x : ds) if (x.getDisplayId() == wanted) d = x;
+            if (d == null && !ds.isEmpty()) d = ds.get(0);
+        }
         if (pres != null && (d == null || pres.getDisplay().getDisplayId() != d.getDisplayId())) {
             pres.dismiss();
             pres = null;
@@ -193,21 +220,53 @@ public class MainActivity extends Activity {
             pres = new OutPresentation(this, d);
             try {
                 pres.show();
-            } catch (WindowManager.InvalidDisplayException e) {
+            } catch (Exception e) {
                 pres = null;
             }
         }
         boolean on = pres != null;
         if (on != screenOn) {
             screenOn = on;
-            Toast.makeText(this, on ? "Telão conectado: a projeção vai só para ele" : "Telão desconectado",
+            Toast.makeText(this, on ? "Telão conectado: a projeção vai só para ele" : (mirror ? "Espelhando a tela" : "Telão desconectado"),
                     Toast.LENGTH_SHORT).show();
         }
         notifyScreen();
     }
 
+    private static JSONObject info(Display d) {
+        JSONObject o = new JSONObject();
+        try {
+            Display.Mode m = d.getMode();
+            o.put("id", d.getDisplayId());
+            o.put("name", d.getName());
+            o.put("w", m.getPhysicalWidth());
+            o.put("h", m.getPhysicalHeight());
+            o.put("hz", Math.round(m.getRefreshRate()));
+            o.put("pres", (d.getFlags() & Display.FLAG_PRESENTATION) != 0);
+        } catch (Exception ignored) {
+        }
+        return o;
+    }
+
+    private String screensJson() {
+        JSONArray a = new JSONArray();
+        for (Display d : externalDisplays()) {
+            JSONObject o = info(d);
+            try { o.put("active", pres != null && pres.getDisplay().getDisplayId() == d.getDisplayId()); } catch (Exception ignored) { }
+            a.put(o);
+        }
+        return a.toString();
+    }
+
     private void notifyScreen() {
-        if (pageReady) web.evaluateJavascript("window.hlScreen&&hlScreen(" + screenOn + ")", null);
+        if (!pageReady) return;
+        String cur = pres != null ? info(pres.getDisplay()).toString() : "null";
+        int count = externalDisplays().size();
+        web.evaluateJavascript("window.hlScreen&&hlScreen(" + screenOn + "," + cur + "," + count + "," + mirror + ")", null);
+        if (announce && pres != null) {
+            announce = false;
+            web.evaluateJavascript("window.hlScreenFound&&hlScreenFound(" + cur + ")", null);
+        }
     }
 
     @Override
@@ -253,6 +312,23 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean hasScreen() {
             return screenOn;
+        }
+
+        @JavascriptInterface
+        public String screens() {
+            return screensJson();
+        }
+
+        /** id >= 0: projetar nessa tela; -1: automático; -2: só espelhar (sem telão separado) */
+        @JavascriptInterface
+        public void useScreen(final int id) {
+            ui.post(new Runnable() {
+                @Override public void run() {
+                    mirror = id == -2;
+                    wanted = id >= 0 ? id : -1;
+                    updatePresentation();
+                }
+            });
         }
 
         @JavascriptInterface

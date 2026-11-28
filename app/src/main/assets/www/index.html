@@ -99,9 +99,11 @@ dialog textarea{min-height:260px;resize:vertical;line-height:1.4}
 #tv.open{display:block}
 #tv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
 #tvTouch{position:absolute;inset:0;touch-action:none}
-#tvc{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;opacity:0;pointer-events:none;transition:opacity .2s}
-#tvc.show{opacity:1;pointer-events:auto}
-#tvc button{background:rgba(20,22,40,.92);color:#fff}
+.chip{cursor:pointer;background:transparent;min-height:36px}
+.scr{display:grid;gap:8px;margin:12px 0}
+.scr .it>button:first-child{cursor:default}
+.gest{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:10px 0 4px;font-size:15px}
+.gest b{color:var(--gold);white-space:nowrap}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;max-width:92vw;opacity:0;transition:opacity .25s;z-index:80;pointer-events:none;font-weight:600}
 #toast.show{opacity:1}
 @media(max-width:1100px){.app{grid-template-columns:260px minmax(0,1fr) 320px}}
@@ -124,7 +126,7 @@ dialog textarea{min-height:260px;resize:vertical;line-height:1.4}
     <svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#1d2246"/><g fill="none" stroke-linecap="round"><g stroke="#f5ecd2" stroke-width="1.6"><path d="M38 22.1V83M43 22.1V75.5M48 23.5V68M53 25.3V60.5M58 27.2V53M63 28.6V45.5M68 29.1V38"/></g><g stroke="#e8c46a"><path d="M36 88L80 22" stroke-width="6"/><path d="M30 24C44 8 60 36 80 22" stroke-width="7"/><path d="M30 24V88" stroke-width="7"/><path d="M24 90H44" stroke-width="6"/></g></g></svg>
     <div><b>Heaven Lírics</b><small>Projeção de letras e imagens</small></div>
   </div>
-  <span id="chip" class="chip">Sem telão externo</span>
+  <button id="chip" class="chip" aria-label="Telão conectado">Sem telão externo</button>
   <div class="row">
     <label class="btn gold"><svg class="ico" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg><span class="lbl">Importar</span><input id="file" type="file" multiple hidden accept=".mufl,.muf,.json,.txt,.xml,.zip,.gz,image/*,application/zip,application/octet-stream,text/plain"></label>
     <button id="bWeb"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="lbl">Buscar letra</span></button>
@@ -164,7 +166,7 @@ dialog textarea{min-height:260px;resize:vertical;line-height:1.4}
 </div>
 
 <div id="tv"><iframe id="frTv" src="output.html" title="Telão" tabindex="-1"></iframe><div id="tvTouch"></div>
-  <div id="tvc"><button data-a="prev">Anterior</button><button data-a="black">Preto</button><button data-a="next">Próxima</button><button data-a="exit">Sair</button></div>
+
 </div>
 
 <dialog id="dEdit">
@@ -213,6 +215,21 @@ dialog textarea{min-height:260px;resize:vertical;line-height:1.4}
   <div class="dlgBar"><button id="qNo">Cancelar</button><button id="qOk" class="red">Mostrar no telão</button></div>
 </dialog>
 
+<dialog id="dTvHelp">
+  <h3>Modo telão</h3>
+  <p class="note" style="margin:0">A tela inteira vira o telão, sem nenhum botão ou aviso por cima. Use gestos:</p>
+  <div class="gest"><b>Arrastar ←</b><span>próximo slide</span><b>Arrastar →</b><span>slide anterior</span><b>Dois toques</b><span>tela preta liga/desliga</span><b>Segurar 1 segundo</b><span>sair do modo telão</span></div>
+  <p class="note">No app, o botão Voltar também sai. Teclado ou passador de slides: setas e B (preto).</p>
+  <div class="dlgBar"><label class="chk" style="margin:0"><input id="tvNoAsk" type="checkbox"> Não mostrar de novo</label><div class="row"><button id="tvNo">Cancelar</button><button id="tvGo" class="gold">Entrar</button></div></div>
+</dialog>
+
+<dialog id="dScr">
+  <h3 id="scrHead">Telão</h3>
+  <p id="scrTxt" class="note" style="margin:0"></p>
+  <div id="scrList" class="scr"></div>
+  <div class="dlgBar"><div class="row"><button id="scrScan">Procurar de novo</button><button id="scrMirror">Só espelhar a tela</button></div><button id="scrOk" class="gold">Ok</button></div>
+</dialog>
+
 <input id="fMedia" type="file" multiple hidden accept="image/*,video/*,.mp4">
 <input id="fBg" type="file" multiple hidden accept="image/*,video/*,.mp4">
 <input id="fBible" type="file" multiple hidden accept=".json,.txt,application/json,text/plain">
@@ -227,7 +244,7 @@ const uid=p=>(p||'x')+Date.now().toString(36)+Math.random().toString(36).slice(2
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const natCmp=(a,b)=>a.localeCompare(b,'pt-BR',{numeric:true,sensitivity:'base'});
 const NATIVE=window.Native||null;
-function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),ms||3200)}
+function toast(t,ms){if(document.getElementById('tv')?.classList.contains('open'))return;const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),ms||3200)}
 function armed(btn,label){if(btn._arm&&Date.now()-btn._arm<3000){btn._arm=0;return true}btn._arm=Date.now();toast(label||'Toque de novo para confirmar');return false}
 
 /* ================= armazenamento ================= */
@@ -691,8 +708,8 @@ function renderLive(){
   $('#lvInfo').textContent=black?'Tela preta':quick?'Texto rápido':!live?'Vazio':name+(live.kind!=='bible'&&it.length?` · ${live.i+1}/${it.length}`:'')+(hideText?' · letra oculta':'');
   $('#bBlack').classList.toggle('on-b',black);$('#bClear').classList.toggle('on-b',hideText);
   const cur0=live&&it[live.i];$('#vctl').classList.toggle('on',!!(cur0&&cur0.img&&mediaType(cur0.img)==='video'&&!black&&!quick));
-  const c=$('#chip');c.classList.toggle('on',screenOn);c.textContent=screenOn?'Telão HDMI ativo':'Sem telão externo';
-  $('#hint').textContent=screenOn?'O telão mostra só a projeção. Toque num slide para enviar.':'Sem segunda tela: conecte por HDMI (o app projeta separado) ou espelhe a tela e use Modo telão.';
+  const c=$('#chip');c.classList.toggle('on',screenOn);c.textContent=screenOn?'Telão: '+((scrInfo&&scrInfo.w)?scrInfo.w+'×'+scrInfo.h:'conectado'):(scrMirror&&scrCount?'Espelhando a tela':'Sem telão externo');
+  $('#hint').textContent=screenOn?'O telão mostra só a projeção. Toque num slide para enviar.':'Sem telão separado: ligue o HDMI (o app detecta sozinho) ou espelhe a tela e use Modo telão — só gestos, nada aparece na projeção.';
 }
 function render(){renderLib();renderCur();renderLive()}
 
@@ -906,22 +923,56 @@ $('#bQuick').onclick=()=>{$('#dQuick').showModal();$('#qTxt').focus()};
 $('#qNo').onclick=()=>$('#dQuick').close();
 $('#qOk').onclick=()=>{const t=$('#qTxt').value.trim();if(!t)return;quick=t;black=false;hideText=false;$('#dQuick').close();send();renderLive();renderCur()};
 
-/* modo telão (espelhamento) */
-const tv=$('#tv'),tvc=$('#tvc');let hideT,sx=0,sy=0;
-function flash(){tvc.classList.add('show');clearTimeout(hideT);hideT=setTimeout(()=>tvc.classList.remove('show'),2500)}
-function openTv(){tv.classList.add('open');send();if(NATIVE&&NATIVE.immersive)try{NATIVE.immersive(true)}catch(e){}else{try{tv.requestFullscreen().catch(()=>{})}catch(e){}}flash();toast('Arraste para o lado para passar. Toque para ver os botões.')}
+/* modo telão (espelhamento): só gestos, nada aparece por cima da projeção */
+const tv=$('#tv');
+let g0=null,lastTap=0,holdT=null;
+function openTv(){
+  let skip=false;try{skip=localStorage.getItem('hl-tvhelp')==='1'}catch(e){}
+  if(skip)enterTv();else $('#dTvHelp').showModal();
+}
+function enterTv(){tv.classList.add('open');send();if(NATIVE&&NATIVE.immersive)try{NATIVE.immersive(true)}catch(e){}else{try{tv.requestFullscreen().catch(()=>{})}catch(e){}}}
 function closeTv(){if(!tv.classList.contains('open'))return;tv.classList.remove('open');try{$('#frTv').contentWindow.postMessage({hl:1,st:{m:'black',s:{}}},'*')}catch(e){}if(NATIVE&&NATIVE.immersive)try{NATIVE.immersive(false)}catch(e){}else{try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}}
 $('#bTv').onclick=openTv;
-$('#tvTouch').addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});
-$('#tvTouch').addEventListener('pointerup',e=>{const dx=e.clientX-sx;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(e.clientY-sy))step(dx<0?1:-1);else flash()});
-tvc.onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;flash();if(a==='next')step(1);else if(a==='prev')step(-1);else if(a==='black'){black=!black;send();renderLive()}else closeTv()};
+$('#tvNo').onclick=()=>$('#dTvHelp').close();
+$('#tvGo').onclick=()=>{try{if($('#tvNoAsk').checked)localStorage.setItem('hl-tvhelp','1')}catch(e){}$('#dTvHelp').close();enterTv()};
+const tz=$('#tvTouch');
+tz.addEventListener('pointerdown',e=>{g0={x:e.clientX,y:e.clientY,t:Date.now()};clearTimeout(holdT);holdT=setTimeout(()=>{if(g0){g0=null;closeTv()}},1000)});
+tz.addEventListener('pointermove',e=>{if(g0&&Math.hypot(e.clientX-g0.x,e.clientY-g0.y)>20)clearTimeout(holdT)});
+tz.addEventListener('pointerup',e=>{
+  clearTimeout(holdT);if(!g0)return;const dx=e.clientX-g0.x,dy=e.clientY-g0.y;g0=null;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){step(dx<0?1:-1);lastTap=0;return}
+  if(Math.abs(dx)<20&&Math.abs(dy)<20){const now=Date.now();if(now-lastTap<350){lastTap=0;black=!black;send();renderLive()}else lastTap=now}
+});
+tz.addEventListener('pointercancel',()=>{clearTimeout(holdT);g0=null});
+tz.addEventListener('contextmenu',e=>e.preventDefault());
 
 /* monitor em escala */
 const mon=$('#mon'),fr=$('#frLive');
 const ro=new ResizeObserver(()=>{fr.style.transform='scale('+(mon.clientWidth/1920)+')'});ro.observe(mon);
 
 /* ponte com o app Android */
-window.hlScreen=(on)=>{screenOn=!!on;renderLive();if(on){closeTv();send()}};
+let scrInfo=null,scrCount=0,scrMirror=false;
+window.hlScreen=(on,info,count,mirror)=>{const was=screenOn;screenOn=!!on;scrInfo=info||null;scrCount=count||0;scrMirror=!!mirror;renderLive();if(on){closeTv();if(!was)send()}if($('#dScr').open)fillScr()};
+window.hlScreenFound=(info)=>{showScr(true)};
+const resTxt=i=>i&&i.w?i.w+'×'+i.h+(i.hz?' · '+i.hz+' Hz':''):'';
+function fillScr(found){
+  let list=[];try{if(NATIVE&&NATIVE.screens)list=JSON.parse(NATIVE.screens()||'[]')}catch(e){}
+  const act=list.find(x=>x.active);
+  $('#scrHead').textContent=found?'Telão detectado':'Telão';
+  $('#scrTxt').innerHTML=!NATIVE?'A detecção do telão funciona no app Android. No navegador, use <b>Modo telão</b> com a tela espelhada.'
+    :act?`A projeção está indo só para <b>${esc(act.name)}</b>${act.w?' ('+esc(resTxt(act))+')':''}. O painel fica no tablet e o público não vê os controles.`
+    :list.length?(scrMirror?'Você escolheu espelhar: o telão mostra a tela do tablet. Use <b>Modo telão</b> para mostrar só a projeção.':'Telão encontrado, mas não consegui projetar nele. Tente escolher abaixo.')
+    :'Nenhum telão conectado. Ligue o cabo HDMI (ou adaptador USB‑C → HDMI) e toque em <b>Procurar de novo</b>. Se a tela do tablet aparecer no projetor mas não for listada aqui, o tablet está só espelhando: use <b>Modo telão</b>.';
+  $('#scrList').innerHTML=list.map(x=>`<div class="it"><button><span class="t">${esc(x.name||'Tela '+x.id)}${x.active?' — em uso':''}</span><span class="s">${esc([resTxt(x),x.pres?'HDMI / apresentação':'tela extra'].filter(Boolean).join(' · '))}</span></button>${x.active?'':`<button class="gold" data-use="${x.id}" style="flex:none">Projetar aqui</button>`}</div>`).join('');
+  $('#scrMirror').style.display=NATIVE&&list.length&&!scrMirror?'':'none';
+  $('#scrScan').style.display=NATIVE?'':'none';
+}
+function showScr(found){fillScr(found);if(!$('#dScr').open)$('#dScr').showModal()}
+$('#chip').onclick=()=>showScr(false);
+$('#scrOk').onclick=()=>$('#dScr').close();
+$('#scrScan').onclick=()=>{try{NATIVE.useScreen(-1)}catch(e){}setTimeout(()=>fillScr(false),400)};
+$('#scrMirror').onclick=()=>{try{NATIVE.useScreen(-2)}catch(e){}setTimeout(()=>fillScr(false),400)};
+$('#scrList').onclick=e=>{const b=e.target.closest('[data-use]');if(!b)return;try{NATIVE.useScreen(+b.dataset.use)}catch(x){}setTimeout(()=>fillScr(false),400)};
 window.hlIncoming=async(list)=>{
   const files=[];
   for(const it of list||[]){try{const r=await fetch(it.url);const b=await r.blob();files.push(new File([b],it.name||'arquivo'))}catch(e){toast('Não consegui abrir '+(it.name||'o arquivo'))}}
