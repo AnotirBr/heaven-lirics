@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12152b">
+<title>Heaven Lírics — controle</title>
+<style>
+/* Controle remoto do Heaven Lírics: mesma cabine noturna, botões grandes para o polegar */
+:root{color-scheme:dark;--bg:#12152b;--pn:#1a1e3a;--pn2:#222748;--ink:#eef0f7;--mut:#9aa0bf;--ln:#2d3358;--gold:#e8c46a;--live:#e2463b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);-webkit-tap-highlight-color:transparent}
+header{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--pn);border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:2}
+header svg{width:34px;height:34px;flex:none}
+header b{font-size:18px;display:block;line-height:1.1}
+header small{color:var(--mut);font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:10px;height:10px;border-radius:50%;background:#555;margin-left:auto;flex:none}
+.dot.on{background:#3ccf6e}
+main{padding:12px 14px 24px}
+button{font:inherit;color:inherit;border:1px solid var(--ln);background:var(--pn2);border-radius:12px;min-height:48px;font-weight:600;cursor:pointer}
+button:active{transform:translateY(1px)}
+.big{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+.big button{min-height:84px;font-size:20px}
+.next{background:var(--gold);border-color:var(--gold);color:#1a1606}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.on-b{background:var(--ink);color:var(--bg)}
+h2{font-size:15px;color:var(--mut);font-weight:600;margin:18px 2px 8px}
+.list{display:grid;gap:8px}
+.sl{text-align:left;padding:10px 12px;font-weight:500;white-space:pre-line;display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start}
+.sl .n{background:rgba(255,255,255,.08);border-radius:6px;padding:0 7px;font-size:13px;font-weight:700}
+.sl.lv{border-color:var(--live);background:rgba(226,70,59,.15)}
+.sl.lv .n{background:var(--live)}
+.sl .r{display:block;color:var(--mut);font-size:12px;margin-top:4px}
+form{display:grid;gap:10px;margin-top:20px}
+input{font:inherit;font-size:28px;letter-spacing:8px;text-align:center;min-height:60px;border-radius:12px;border:1px solid var(--ln);background:var(--pn);color:var(--ink)}
+.note{color:var(--mut);font-size:14px}
+.err{color:#ff8b82}
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#1d2246"/><g fill="none" stroke-linecap="round"><g stroke="#f5ecd2" stroke-width="1.6"><path d="M38 22.1V83M43 22.1V75.5M48 23.5V68M53 25.3V60.5M58 27.2V53M63 28.6V45.5M68 29.1V38"/></g><g stroke="#e8c46a"><path d="M36 88L80 22" stroke-width="6"/><path d="M30 24C44 8 60 36 80 22" stroke-width="7"/><path d="M30 24V88" stroke-width="7"/><path d="M24 90H44" stroke-width="6"/></g></g></svg>
+  <div style="min-width:0"><b>Controle remoto</b><small id="now">Conectando…</small></div>
+  <span id="dot" class="dot" aria-label="Conexão"></span>
+</header>
+<main id="app"></main>
+<script>
+{
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let code=new URLSearchParams(location.search).get('c')||'';
+try{if(!code)code=localStorage.getItem('hl-code')||''}catch(e){}
+let st=null,lastKey='',busy=false;
+
+function askCode(msg){
+  app.innerHTML=`<form id="f"><p class="note">Digite o código de 4 números que aparece no tablet, em <b>Wi‑Fi</b>.</p>${msg?`<p class="err">${esc(msg)}</p>`:''}<input id="c" inputmode="numeric" maxlength="4" autocomplete="off" value=""><button class="next" style="min-height:56px">Entrar</button></form>`;
+  document.getElementById('f').onsubmit=e=>{e.preventDefault();code=document.getElementById('c').value.trim();try{localStorage.setItem('hl-code',code)}catch(x){}lastKey='';poll()};
+  document.getElementById('c').focus();
+}
+async function cmd(a,i){
+  if(busy)return;busy=true;
+  try{await fetch('/api/cmd?c='+encodeURIComponent(code)+'&a='+a+'&i='+(i||0),{cache:'no-store'})}catch(e){}
+  busy=false;setTimeout(poll,150);
+}
+function render(){
+  const s=st||{};const items=s.items||[];
+  document.getElementById('now').textContent=s.black?'Tela preta':s.quick?'Texto rápido':(s.title||'Nada no telão')+(s.i>=0&&items.length?` · ${s.i+1}/${items.length}`:'');
+  const key=JSON.stringify([s.title,items.length,s.i,s.black,s.hide,s.quick]);if(key===lastKey)return;lastKey=key;
+  app.innerHTML=`<div class="big"><button data-a="prev">‹ Anterior</button><button class="next" data-a="next">Próxima ›</button></div>
+    <div class="row"><button data-a="black" class="${s.black?'on-b':''}">Tela preta</button><button data-a="clear" class="${s.hide?'on-b':''}">Ocultar letra</button></div>
+    <h2>${esc(s.title||'Slides')}</h2>
+    <div class="list">${items.length?items.map((x,i)=>`<button class="sl${i===s.i?' lv':''}" data-go="${i}"><span class="n">${x.v||i+1}</span><span>${x.m?'Imagem / vídeo':esc(x.t||'(vazio)')}${x.ref?`<span class="r">${esc(x.ref)}</span>`:''}</span></button>`).join(''):'<p class="note">Abra uma música, versículo ou mídia no tablet.</p>'}</div>`;
+  const lv=app.querySelector('.sl.lv');if(lv&&lv.scrollIntoView)lv.scrollIntoView({block:'center',behavior:'smooth'});
+}
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.form)return;if(b.dataset.a)cmd(b.dataset.a);else if(b.dataset.go!=null)cmd('go',+b.dataset.go)});
+async function poll(){
+  if(!code)return askCode();
+  try{
+    const r=await fetch('/api/status?c='+encodeURIComponent(code),{cache:'no-store'});
+    if(r.status===403){code='';try{localStorage.removeItem('hl-code')}catch(e){}return askCode('Código incorreto. Confira no tablet.')}
+    st=await r.json();document.getElementById('dot').classList.add('on');render();
+  }catch(e){document.getElementById('dot').classList.remove('on');document.getElementById('now').textContent='Sem conexão com o tablet…'}
+}
+poll();setInterval(()=>{if(code&&!document.getElementById('c'))poll()},1000);
+}
+</script>
+</body>
+</html>

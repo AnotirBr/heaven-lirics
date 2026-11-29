@@ -18,6 +18,8 @@ App Android para projetar letras e imagens no telão, no estilo do Holyrics.
 - **Bíblia sem internet:** Bíblia Livre (CC BY 3.0 BR) e Nova Versão de Acesso Livre (CC BY-SA 4.0), com textos de github.com/scrollmapper/bible_databases. Digite a referência (Jo 3:16, Sl 23, 1 Co 13:4-7), escolha livro e capítulo ou busque por palavra. Outras versões que você tiver em arquivo (.json ou .txt) entram por **Importar outra versão**.
 - **Mídia:** imagens e vídeos MP4 para mostrar no telão (o vídeo toca com som; dá para pausar e recomeçar).
 - **Fundos:** imagens e vídeos MP4 atrás das letras e versículos (o vídeo fica em repetição, sem som). Um fundo padrão e, se quiser, um por música.
+- **Saída do projetor ajustável** (Ajustes): proporção 16:9, 16:10, 4:3, 21:9 ou 1:1, tamanho, posição horizontal/vertical e margem do texto.
+- **Conexão Wi‑Fi** (botão Wi‑Fi): controle remoto pelo celular (com código e QR Code) e telão pela rede num notebook ou Smart TV, no navegador. Tudo na rede local, sem internet.
 - Lista do culto, busca, tela preta, ocultar letra, texto rápido, fundo por música, fonte/tamanho/cor, transição.
 
 ## Baixar o APK
@@ -27,8 +29,15 @@ https://github.com/AnotirBr/heaven-lirics/releases/latest/download/HeavenLirics.
 
 Cada alteração enviada para este repositório gera uma versão nova em **Releases** em uns 2 minutos. Todas as versões têm a mesma assinatura, então a nova instala por cima da antiga sem perder as músicas.
 
+## Créditos
+
+- QR Code: qrcode-generator de Kazuhiko Arase (licença MIT), em `qrcode.js`.
+- Bíblias: Bíblia Livre (CC BY 3.0 BR) e NVA (CC BY-SA 4.0), de github.com/scrollmapper/bible_databases.
+
 ## Estrutura
 
 - `app/src/main/assets/www/index.html` — painel de controle
 - `app/src/main/assets/www/output.html` — o que aparece no telão
+- `app/src/main/assets/www/remote.html` — controle remoto pelo celular
 - `app/src/main/java/com/heavenlirics/app/MainActivity.java` — WebView, segunda tela (Presentation), arquivos recebidos
+- `app/src/main/java/com/heavenlirics/app/LocalServer.java` — servidor na rede Wi‑Fi local

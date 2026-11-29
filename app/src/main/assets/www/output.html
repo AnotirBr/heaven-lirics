@@ -10,7 +10,8 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none;user-
 .L.on{opacity:1}
 body.cut .L,body.cut #blk{transition:none}
 .full{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.tx{position:absolute;left:5vw;right:5vw;top:6vh;bottom:6vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#stage{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;background:#000}
+.tx{position:absolute;left:5%;right:5%;top:6%;bottom:6%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .tx .main{display:block;white-space:pre-line;line-height:1.18;font-weight:700;overflow-wrap:break-word}
 .tx .ref{display:block;margin-top:.6em;font-size:.55em;font-weight:600;opacity:.88}
 #blk{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .45s;z-index:9;pointer-events:none}
@@ -18,19 +19,29 @@ body.cut .L,body.cut #blk{transition:none}
 </style>
 </head>
 <body>
-<div id="g0" class="L"></div><div id="g1" class="L"></div>
+<div id="stage"><div id="g0" class="L"></div><div id="g1" class="L"></div>
 <div id="c0" class="L"></div><div id="c1" class="L"></div>
-<div id="blk"></div>
+<div id="blk"></div></div>
 <script>
 {
 const $=id=>document.getElementById(id);
 const MUTE=/mute/.test(location.search);
+const REMOTE=location.pathname==='/tela';
+const stage=$('stage');
+/* área da projeção: proporção, tamanho e posição ajustáveis */
+function layout(s){
+  const W=innerWidth,H=innerHeight;const ar=+s.ar||0;let w=W,h=H;
+  if(ar){w=Math.min(W,H*ar);h=w/ar}
+  const z=(+s.zoom||100)/100;w*=z;h*=z;
+  const x=(W-w)/2+(+s.ox||0)*W/100,y=(H-h)/2+(+s.oy||0)*H/100;
+  stage.style.width=w+'px';stage.style.height=h+'px';stage.style.left=x+'px';stage.style.top=y+'px';
+}
 const G=[$('g0'),$('g1')],C=[$('c0'),$('c1')];let gi=0,ci=0,bgKey=null,cKey=null,tok=0,lastVc=null,curS={};
-const urls=new Map();let db=null;
+const urls=new Map();let db=null,failed=false,retries=0,lastSt=null;
 function openDB(){return new Promise(r=>{try{const q=indexedDB.open('heaven',1);q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('media'))d.createObjectStore('media')};q.onsuccess=()=>{db=q.result;r(db)};q.onerror=()=>r(null)}catch(e){r(null)}})}
 function idbBlob(id){return new Promise(async r=>{try{if(!db)await openDB();if(!db)return r(null);const q=db.transaction('media').objectStore('media').get(id);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}
 async function url(id,blobs){
-  if(!id)return null;if(urls.has(id))return urls.get(id);
+  if(!id)return null;if(REMOTE)return '/media/'+encodeURIComponent(id);if(urls.has(id))return urls.get(id);
   const b=(blobs&&blobs[id])||await idbBlob(id);if(!b)return null;
   const u=URL.createObjectURL(b);urls.set(id,u);
   if(urls.size>60){const k=urls.keys().next().value;URL.revokeObjectURL(urls.get(k));urls.delete(k)}
@@ -42,19 +53,20 @@ function media(src,type,opt){
       const v=document.createElement('video');v.className='full';v.src=src;v.playsInline=true;v.setAttribute('playsinline','');
       v.muted=!!opt.muted;v.loop=!!opt.loop;v.preload='auto';
       let done=false;const fin=()=>{if(!done){done=true;r(v)}};
-      v.onloadeddata=fin;v.onerror=()=>{if(!done){done=true;r(null)}};setTimeout(fin,2500);
-    }else{const i=new Image();i.className='full';i.alt='';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src}
+      v.onloadeddata=fin;v.onerror=()=>{if(!done){done=true;failed=true;r(null)}};setTimeout(fin,2500);
+    }else{const i=new Image();i.className='full';i.alt='';i.onload=()=>r(i);i.onerror=()=>{failed=true;r(null)};i.src=src}
   });
 }
 function play(v){if(!v||v.tagName!=='VIDEO')return;const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(()=>{})})}
 function stopIn(layer){layer.querySelectorAll('video').forEach(v=>{try{v.pause()}catch(e){}})}
 function swap(arr,idx,next){const cur=arr[idx];next.classList.add('on');cur.classList.remove('on');setTimeout(()=>{if(!cur.classList.contains('on')){stopIn(cur);cur.innerHTML=''}},600);return arr.indexOf(next)}
 function fit(tx,scale){
-  const H=innerHeight;let s=H*0.095*(scale||1);tx.style.fontSize=s+'px';
+  const H=stage.clientHeight||innerHeight;let s=H*0.095*(scale||1);tx.style.fontSize=s+'px';
   let n=0;while(n++<45&&s>H*0.022&&(tx.scrollHeight>tx.clientHeight+1||tx.scrollWidth>tx.clientWidth+1)){s*=0.93;tx.style.fontSize=s+'px'}
 }
 async function show(st,blobs){
   const my=++tok;st=st||{m:'black'};const s=st.s||{};curS=s;
+  if(st!==lastSt){retries=0;lastSt=st}failed=false;layout(s);
   document.body.classList.toggle('cut',s.fade===false);
   const blk=$('blk');
   if(st.m==='black'){blk.classList.add('on');document.querySelectorAll('video').forEach(v=>{if(!v.loop)try{v.pause()}catch(e){}});return}
@@ -79,6 +91,7 @@ async function show(st,blobs){
       const tx=document.createElement('div');tx.className='tx';
       const a=document.createElement('span');a.className='main';a.textContent=s.upper?st.t.toUpperCase():st.t;tx.appendChild(a);
       if(st.ref){const r=document.createElement('span');r.className='ref';r.textContent=st.ref;tx.appendChild(r)}
+      const pad=+s.pad||0;if(pad){tx.style.left=tx.style.right=(5+pad)+'%';tx.style.top=tx.style.bottom=(6+pad)+'%'}
       tx.style.color=s.color||'#fff';tx.style.fontFamily=s.font||'system-ui,sans-serif';
       if(s.shadow!==false)tx.style.textShadow='0 .04em .14em rgba(0,0,0,.9),0 0 .5em rgba(0,0,0,.45)';
       nx.appendChild(tx);nx.classList.add('measure');fit(tx,s.scale);
@@ -86,13 +99,27 @@ async function show(st,blobs){
     if(my!==tok)return;cKey=ck;ci=swap(C,ci,nx);
   }
   blk.classList.remove('on');
+  // telão pela rede: a imagem pode ainda estar chegando do tablet
+  if(REMOTE&&failed&&retries<30){retries++;setTimeout(()=>{if(my===tok){cKey=null;bgKey=null;show(st)}},1500)}
   // comandos do vídeo (pausar, continuar, recomeçar)
   if(st.vc&&st.vc.k!==lastVc){lastVc=st.vc.k;const v=C[ci].querySelector('video');if(v){if(st.vc.a==='pause')v.pause();else if(st.vc.a==='restart'){v.currentTime=0;play(v)}else play(v)}}
 }
 window.show=show;
 window.addEventListener('message',e=>{const d=e.data;if(d&&d.hl)show(d.st,d.blobs)});
 let rt=null;
-window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const tx=C[ci].querySelector('.tx');if(tx)fit(tx,curS.scale)},150)});
+window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{layout(curS);const tx=C[ci].querySelector('.tx');if(tx)fit(tx,curS.scale)},150)});
+if(REMOTE){
+  document.title='Heaven Lírics — telão (rede)';
+  let v=0;
+  (async function poll(){
+    for(;;){
+      try{const r=await fetch('/api/state?since='+v,{cache:'no-store'});const j=await r.json();if(j.v!==v){v=j.v;if(j.st)show(j.st)}}
+      catch(e){await new Promise(z=>setTimeout(z,2000))}
+    }
+  })();
+  const fs=()=>{const d=document.documentElement;try{(d.requestFullscreen||d.webkitRequestFullscreen).call(d)}catch(e){}};
+  document.addEventListener('click',fs);document.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='Enter')fs()});
+}
 try{if(window.Native&&Native.state){const s=Native.state();if(s)show(JSON.parse(s))}}catch(e){}
 try{if(parent!==window)parent.postMessage({hlReady:1},'*')}catch(e){}
 }

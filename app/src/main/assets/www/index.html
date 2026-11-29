@@ -102,6 +102,15 @@ dialog textarea{min-height:260px;resize:vertical;line-height:1.4}
 .chip{cursor:pointer;background:transparent;min-height:36px}
 .scr{display:grid;gap:8px;margin:12px 0}
 .scr .it>button:first-child{cursor:default}
+.rng{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.rng input{grid-column:1/-1;width:100%;min-height:36px;accent-color:var(--gold)}
+.rng output{color:var(--ink);font-weight:600;font-size:13px}
+dialog h4{margin:16px 0 8px;font-size:16px}
+.qrs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:10px}
+.qr{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:12px;display:grid;gap:8px;justify-items:center;text-align:center}
+.qr svg{width:170px;height:170px;background:#fff;border-radius:8px}
+.qr code{font-size:13px;overflow-wrap:anywhere;color:var(--gold)}
+.big-code{font-size:30px;font-weight:800;letter-spacing:6px;color:var(--gold)}
 .gest{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:10px 0 4px;font-size:15px}
 .gest b{color:var(--gold);white-space:nowrap}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;max-width:92vw;opacity:0;transition:opacity .25s;z-index:80;pointer-events:none;font-weight:600}
@@ -130,6 +139,7 @@ dialog textarea{min-height:260px;resize:vertical;line-height:1.4}
   <div class="row">
     <label class="btn gold"><svg class="ico" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg><span class="lbl">Importar</span><input id="file" type="file" multiple hidden accept=".mufl,.muf,.json,.txt,.xml,.zip,.gz,image/*,application/zip,application/octet-stream,text/plain"></label>
     <button id="bWeb"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="lbl">Buscar letra</span></button>
+    <button id="bNet" aria-label="Conexão Wi‑Fi"><svg class="ico" viewBox="0 0 24 24"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16.4a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r="1"/></svg><span class="lbl">Wi‑Fi</span></button>
     <button id="bNew"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">Nova música</span></button>
     <button id="bSet" aria-label="Ajustes"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">Ajustes</span></button>
   </div>
@@ -203,6 +213,16 @@ dialog textarea{min-height:260px;resize:vertical;line-height:1.4}
     <label>Imagens (slides de imagem)<select id="sFit"><option value="cover">Preencher a tela</option><option value="contain">Imagem inteira</option></select></label>
     <label>Transição<select id="sFade"><option value="1">Esmaecer</option><option value="0">Corte seco</option></select></label>
   </div>
+  <h4>Saída do projetor</h4>
+  <div class="two">
+    <label>Proporção<select id="sAr"><option value="0">Tela inteira (automático)</option><option value="1.7778">16:9 (widescreen)</option><option value="1.6">16:10</option><option value="1.3333">4:3 (projetor antigo)</option><option value="2.3333">21:9 (ultrawide)</option><option value="1">1:1 (quadrado)</option></select></label>
+    <label class="rng">Tamanho<output id="oZoom"></output><input id="sZoom" type="range" min="50" max="110" step="1"></label>
+    <label class="rng">Mover na horizontal<output id="oOx"></output><input id="sOx" type="range" min="-25" max="25" step="0.5"></label>
+    <label class="rng">Mover na vertical<output id="oOy"></output><input id="sOy" type="range" min="-25" max="25" step="0.5"></label>
+    <label class="rng">Margem do texto<output id="oPad"></output><input id="sPad" type="range" min="0" max="20" step="1"></label>
+  </div>
+  <div class="row"><button id="sOutReset">Restaurar saída</button><span class="note">Mexa olhando o telão: a mudança aparece na hora.</span></div>
+  <h4>Texto</h4>
   <label class="chk"><input id="sUpper" type="checkbox"> Letra em MAIÚSCULAS</label>
   <label class="chk"><input id="sShadow" type="checkbox"> Sombra no texto</label>
   <div class="row"><button id="sBgImg">Escolher fundo padrão…</button><span class="note" id="sBgInfo"></span></div>
@@ -223,6 +243,12 @@ dialog textarea{min-height:260px;resize:vertical;line-height:1.4}
   <div class="dlgBar"><label class="chk" style="margin:0"><input id="tvNoAsk" type="checkbox"> Não mostrar de novo</label><div class="row"><button id="tvNo">Cancelar</button><button id="tvGo" class="gold">Entrar</button></div></div>
 </dialog>
 
+<dialog id="dNet">
+  <h3>Conexão pelo Wi‑Fi</h3>
+  <div id="netBody"></div>
+  <div class="dlgBar"><button id="netToggle" class="gold">Ligar conexão</button><button id="netNo">Fechar</button></div>
+</dialog>
+
 <dialog id="dScr">
   <h3 id="scrHead">Telão</h3>
   <p id="scrTxt" class="note" style="margin:0"></p>
@@ -234,6 +260,7 @@ dialog textarea{min-height:260px;resize:vertical;line-height:1.4}
 <input id="fBg" type="file" multiple hidden accept="image/*,video/*,.mp4">
 <input id="fBible" type="file" multiple hidden accept=".json,.txt,application/json,text/plain">
 <div id="toast" role="status"></div>
+<script src="qrcode.js"></script>
 
 <script>
 {
@@ -254,7 +281,7 @@ function iget(st,k){return new Promise(r=>{if(!db)return r(mem[st].get(k)??null)
 function iput(st,k,v){mem[st].set(k,v);if(!db)return Promise.resolve();return new Promise(r=>{try{const t=db.transaction(st,'readwrite');t.objectStore(st).put(v,k);t.oncomplete=()=>{mem[st].delete(k);r()};t.onerror=()=>r()}catch(e){r()}})}
 function idel(st,k){mem[st].delete(k);if(!db)return;try{db.transaction(st,'readwrite').objectStore(st).delete(k)}catch(e){}}
 
-const DEF={font:'system-ui,Roboto,sans-serif',scale:1,color:'#ffffff',bgc:'#000000',bg:null,dim:0,fit:'cover',fade:true,upper:false,shadow:true};
+const DEF={ar:0,zoom:100,ox:0,oy:0,pad:0,font:'system-ui,Roboto,sans-serif',scale:1,color:'#ffffff',bgc:'#000000',bg:null,dim:0,fit:'cover',fade:true,upper:false,shadow:true};
 const L={songs:[],imgs:[],bgs:[],list:[],bibles:[]};
 let S={...DEF};
 let tab='songs',cur=null,live=null,black=false,hideText=false,quick=null,screenOn=false,vcmd=null;
@@ -700,7 +727,7 @@ function renderCur(){
     const cls=(x.img?' pic':'')+(cur.kind==='bible'?' vs':'')+(isLive&&live.i===i?' lv':'')+(sel&&x.v>=sel[0]&&x.v<=sel[1]?' sel':'');
     return `<button class="card${cls}" data-go="${i}"><span class="n">${x.v||i+1}</span>${bgm?`<img data-m="${esc(bgm)}" alt="">`:''}${x.t?`<span class="tx">${esc(x.t)}</span>`:''}${vid?'<span class="pl">▶ vídeo</span>':''}</button>`}).join('')
     :'<div class="empty" style="grid-column:1/-1">Sem slides.</div>';
-  hydrate(g);
+  hydrate(g);pushStatus();
 }
 function renderLive(){
   const it=liveItems();
@@ -708,14 +735,70 @@ function renderLive(){
   $('#lvInfo').textContent=black?'Tela preta':quick?'Texto rápido':!live?'Vazio':name+(live.kind!=='bible'&&it.length?` · ${live.i+1}/${it.length}`:'')+(hideText?' · letra oculta':'');
   $('#bBlack').classList.toggle('on-b',black);$('#bClear').classList.toggle('on-b',hideText);
   const cur0=live&&it[live.i];$('#vctl').classList.toggle('on',!!(cur0&&cur0.img&&mediaType(cur0.img)==='video'&&!black&&!quick));
+  pushStatus();
   const c=$('#chip');c.classList.toggle('on',screenOn);c.textContent=screenOn?'Telão: '+((scrInfo&&scrInfo.w)?scrInfo.w+'×'+scrInfo.h:'conectado'):(scrMirror&&scrCount?'Espelhando a tela':'Sem telão externo');
   $('#hint').textContent=screenOn?'O telão mostra só a projeção. Toque num slide para enviar.':'Sem telão separado: ligue o HDMI (o app detecta sozinho) ou espelhe a tela e use Modo telão — só gestos, nada aparece na projeção.';
 }
 function render(){renderLib();renderCur();renderLive()}
 
+/* ================= conexão Wi‑Fi (controle remoto e telão na rede) ================= */
+let netOn=false,netInfo=null,statT=null;const netSending=new Set();
+function pushStatus(){
+  if(!netOn)return;clearTimeout(statT);statT=setTimeout(()=>{
+    const it=live||cur;const items=itemsOf(it);
+    const title=!it?'':it.kind==='song'?(songById(it.id)?.title||''):it.kind==='bible'?BOOKS[it.b]+' '+it.c:'Mídia';
+    const st={title,items:items.map(x=>({t:(x.t||'').slice(0,160),m:!!x.img,ref:x.ref?x.ref.replace(/ · .*/,''):'',v:x.v||0})),i:live&&sameItem(it,live)?live.i:-1,black,hide:hideText,quick:!!quick};
+    try{NATIVE.netStatus(JSON.stringify(st))}catch(e){}
+  },120);
+}
+async function netUpload(id,st){
+  try{if(!id||netSending.has(id)||NATIVE.netHasMedia(id))return}catch(e){return}
+  netSending.add(id);
+  try{
+    const b=await getBlob(id);if(!b)return;
+    NATIVE.netMediaBegin(id,b.type||'');
+    const CH=393216;
+    for(let o=0;o<b.size;o+=CH){
+      const u8=new Uint8Array(await b.slice(o,o+CH).arrayBuffer());let bin='';
+      for(let k=0;k<u8.length;k+=32768)bin+=String.fromCharCode.apply(null,u8.subarray(k,k+32768));
+      NATIVE.netMediaChunk(id,btoa(bin));
+    }
+    NATIVE.netMediaEnd(id);
+    if(lastSent)try{NATIVE.present(JSON.stringify(lastSent))}catch(e){}
+  }catch(e){}finally{netSending.delete(id)}
+}
+window.hlRemote=(a,i)=>{
+  if(a==='next')step(1);else if(a==='prev')step(-1);
+  else if(a==='black'){black=!black;send();renderLive()}
+  else if(a==='clear'){hideText=!hideText;send();renderLive()}
+  else if(a==='go'){const it=live||cur;if(it)go(i,it)}
+};
+function qrSvg(text){try{const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){return''}}
+function renderNet(){
+  const b=$('#netBody');
+  if(!NATIVE||!NATIVE.netStart){b.innerHTML='<p class="note">A conexão pelo Wi‑Fi funciona no app Android. Aqui no navegador ela não está disponível.</p>';$('#netToggle').style.display='none';return}
+  $('#netToggle').style.display='';$('#netToggle').textContent=netOn?'Desligar conexão':'Ligar conexão';$('#netToggle').className=netOn?'':'gold';
+  if(!netOn){b.innerHTML='<p class="note" style="margin-top:0">Ligue para usar outros aparelhos <b>no mesmo Wi‑Fi</b>:</p><ul class="note"><li><b>Controle remoto:</b> o celular de outra pessoa passa os slides, liga tela preta e escolhe o slide.</li><li><b>Telão pela rede:</b> um notebook ou Smart TV ligado ao projetor abre o telão no navegador, sem cabo até o tablet.</li></ul><p class="note">O app precisa ficar aberto no tablet. Nada vai para a internet.</p>';return}
+  const ips=(netInfo&&netInfo.ips)||[];const ip=ips.find(x=>/^(192\.168|10\.|172\.(1[6-9]|2\d|3[01]))/.test(x))||ips[0];
+  if(!ip){b.innerHTML='<p class="note">Não achei o endereço do tablet na rede. Confira se o Wi‑Fi está ligado (ou o roteador do celular) e toque em Desligar e Ligar de novo.</p>';return}
+  const base='http://'+ip+':'+netInfo.port;const ctl=base+'/controle?c='+netInfo.code,tela=base+'/tela';
+  b.innerHTML=`<p class="note" style="margin-top:0">Os aparelhos precisam estar no mesmo Wi‑Fi que este tablet. Aponte a câmera para o QR Code ou digite o endereço no navegador.</p>
+    <div class="qrs"><div class="qr"><b>Controle remoto (celular)</b>${qrSvg(ctl)}<code>${esc(base)}/controle</code><span class="note">Código</span><span class="big-code">${esc(netInfo.code)}</span></div>
+    <div class="qr"><b>Telão pela rede</b>${qrSvg(tela)}<code>${esc(tela)}</code><span class="note">Abra no notebook ou na Smart TV ligados ao projetor e toque na tela para tela cheia.</span></div></div>`;
+}
+$('#bNet').onclick=()=>{try{if(NATIVE&&NATIVE.netInfo){netInfo=JSON.parse(NATIVE.netInfo());netOn=!!netInfo.on}}catch(e){}renderNet();$('#dNet').showModal()};
+$('#netNo').onclick=()=>$('#dNet').close();
+$('#netToggle').onclick=()=>{
+  try{
+    if(netOn){NATIVE.netStop();netOn=false;netInfo=JSON.parse(NATIVE.netInfo())}
+    else{netInfo=JSON.parse(NATIVE.netStart());netOn=!!netInfo.on;if(!netOn)toast('Não consegui ligar: '+(netInfo.erro||'erro'),5000);else{send();pushStatus()}}
+  }catch(e){toast('Não consegui ligar a conexão')}
+  $('#bNet').classList.toggle('on-b',netOn);renderNet();
+};
+
 /* ================= ao vivo ================= */
 function buildState(){
-  const s={font:S.font,scale:S.scale,color:S.color,bgc:S.bgc,dim:S.dim,fit:S.fit,fade:S.fade,upper:S.upper,shadow:S.shadow};
+  const s={ar:S.ar,zoom:S.zoom,ox:S.ox,oy:S.oy,pad:S.pad,font:S.font,scale:S.scale,color:S.color,bgc:S.bgc,dim:S.dim,fit:S.fit,fade:S.fade,upper:S.upper,shadow:S.shadow};
   const withBg=(o,bg)=>{o.bg=bg||null;o.bgType=bg?mediaType(bg):null;return o};
   if(black)return{m:'black',s};
   if(quick)return withBg({m:hideText?'clear':'slide',t:quick,s},S.bg);
@@ -734,6 +817,7 @@ async function send(){
   const frames=[$('#frLive')];if(tvOpen())frames.push($('#frTv'));
   for(const f of frames){try{f.contentWindow.postMessage({hl:1,st,blobs},'*')}catch(e){}}
   if(NATIVE&&NATIVE.present){try{NATIVE.present(JSON.stringify(st))}catch(e){}}
+  if(netOn)for(const id of ids)netUpload(id,st);
 }
 function go(i,item){
   item=item||cur;if(!item)return;
@@ -905,8 +989,17 @@ function setBg(m){
 function setInfo(){const x=mediaEntry(S.bg);$('#sBgInfo').textContent=S.bg?(x?x.name:'Definido'):'Nenhum'}
 $('#bSet').onclick=()=>{
   $('#sFont').value=S.font;$('#sScale').value=String(S.scale);$('#sColor').value=S.color;$('#sBgc').value=S.bgc;$('#sDim').value=String(S.dim);
-  $('#sFit').value=S.fit;$('#sFade').value=S.fade?'1':'0';$('#sUpper').checked=S.upper;$('#sShadow').checked=S.shadow;setInfo();$('#dSet').showModal();
+  $('#sFit').value=S.fit;$('#sFade').value=S.fade?'1':'0';$('#sUpper').checked=S.upper;$('#sShadow').checked=S.shadow;setInfo();
+  $('#sAr').value=String(S.ar||0);if(![...$('#sAr').options].some(o=>o.value===$('#sAr').value))$('#sAr').value='0';
+  $('#sZoom').value=S.zoom;$('#sOx').value=S.ox;$('#sOy').value=S.oy;$('#sPad').value=S.pad;outLabels();$('#dSet').showModal();
 };
+function outLabels(){$('#oZoom').textContent=S.zoom+'%';$('#oOx').textContent=(S.ox>0?'+':'')+S.ox+'%';$('#oOy').textContent=(S.oy>0?'+':'')+S.oy+'%';$('#oPad').textContent=S.pad+'%'}
+let outT=null;
+for(const id of ['#sAr','#sZoom','#sOx','#sOy','#sPad'])$(id).addEventListener('input',()=>{
+  S.ar=+$('#sAr').value;S.zoom=+$('#sZoom').value;S.ox=+$('#sOx').value;S.oy=+$('#sOy').value;S.pad=+$('#sPad').value;outLabels();
+  clearTimeout(outT);outT=setTimeout(()=>{saveSet();send()},60);
+});
+$('#sOutReset').onclick=()=>{S.ar=0;S.zoom=100;S.ox=0;S.oy=0;S.pad=0;$('#sAr').value='0';$('#sZoom').value=100;$('#sOx').value=0;$('#sOy').value=0;$('#sPad').value=0;outLabels();saveSet();send()};
 for(const id of ['#sFont','#sScale','#sColor','#sBgc','#sDim','#sFit','#sFade','#sUpper','#sShadow'])$(id).addEventListener('input',()=>{
   S.font=$('#sFont').value;S.scale=+$('#sScale').value;S.color=$('#sColor').value;S.bgc=$('#sBgc').value;S.dim=+$('#sDim').value;
   S.fit=$('#sFit').value;S.fade=$('#sFade').value==='1';S.upper=$('#sUpper').checked;S.shadow=$('#sShadow').checked;saveSet();send();

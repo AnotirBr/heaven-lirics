@@ -188,6 +188,7 @@ public class MainActivity extends Activity {
         @Override public void onDisplayChanged(int id) { if (pres != null && pres.getDisplay().getDisplayId() == id) notifyScreen(); }
     };
 
+    private LocalServer net;
     private volatile boolean mirror = false;   // usuário preferiu espelhar a tela
     private volatile int wanted = -1;          // tela escolhida à mão (-1 = automático)
     private boolean announce = false;
@@ -302,6 +303,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void present(final String json) {
             lastState = json;
+            LocalServer n = net;
+            if (n != null && n.isRunning()) n.setState(json);
             ui.post(new Runnable() {
                 @Override public void run() {
                     if (pres != null) pres.send(json);
@@ -312,6 +315,72 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean hasScreen() {
             return screenOn;
+        }
+
+        // ---------- conexão pela rede Wi‑Fi ----------
+        @JavascriptInterface
+        public String netStart() {
+            try {
+                if (net == null) net = new LocalServer(MainActivity.this, new LocalServer.Commands() {
+                    @Override public void command(final String a, final int i) {
+                        ui.post(new Runnable() {
+                            @Override public void run() {
+                                web.evaluateJavascript("window.hlRemote&&hlRemote(" + JSONObject.quote(a) + "," + i + ")", null);
+                            }
+                        });
+                    }
+                });
+                net.start();
+                if (lastState != null) net.setState(lastState);
+                return netInfo();
+            } catch (Exception e) {
+                return "{\"on\":false,\"erro\":" + JSONObject.quote(String.valueOf(e.getMessage())) + "}";
+            }
+        }
+
+        @JavascriptInterface
+        public void netStop() {
+            if (net != null) net.stop();
+        }
+
+        @JavascriptInterface
+        public String netInfo() {
+            JSONObject o = new JSONObject();
+            try {
+                boolean on = net != null && net.isRunning();
+                o.put("on", on);
+                o.put("port", LocalServer.PORT);
+                if (net != null) o.put("code", net.code);
+                JSONArray a = new JSONArray();
+                for (String ip : LocalServer.addresses()) a.put(ip);
+                o.put("ips", a);
+            } catch (Exception ignored) { }
+            return o.toString();
+        }
+
+        @JavascriptInterface
+        public void netStatus(String json) {
+            if (net != null) net.setStatus(json);
+        }
+
+        @JavascriptInterface
+        public boolean netHasMedia(String id) {
+            return net != null && net.hasMedia(id);
+        }
+
+        @JavascriptInterface
+        public void netMediaBegin(String id, String mime) {
+            try { if (net != null) net.mediaBegin(id, mime); } catch (Exception ignored) { }
+        }
+
+        @JavascriptInterface
+        public void netMediaChunk(String id, String b64) {
+            try { if (net != null) net.mediaChunk(id, b64); } catch (Exception ignored) { }
+        }
+
+        @JavascriptInterface
+        public void netMediaEnd(String id) {
+            try { if (net != null) net.mediaEnd(id); } catch (Exception ignored) { }
         }
 
         @JavascriptInterface
@@ -514,6 +583,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         dm.unregisterDisplayListener(listener);
+        if (net != null) net.stop();
         if (pres != null) pres.dismiss();
         web.destroy();
         super.onDestroy();
