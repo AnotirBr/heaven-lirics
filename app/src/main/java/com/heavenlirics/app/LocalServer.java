@@ -10,7 +10,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.RandomAccessFile;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
 import java.net.Inet4Address;
+import java.net.InterfaceAddress;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
 import java.net.ServerSocket;
@@ -37,6 +40,8 @@ public class LocalServer {
     }
 
     public static final int PORT = 8686;
+    public static final int BEACON_PORT = 8687;
+    private final String name;
 
     private final Context ctx;
     private final Commands cmds;
@@ -52,8 +57,9 @@ public class LocalServer {
     private final Map<String, String> mediaType = Collections.synchronizedMap(new HashMap<String, String>());
     private final Map<String, OutputStream> uploading = Collections.synchronizedMap(new HashMap<String, OutputStream>());
 
-    public LocalServer(Context ctx, Commands cmds) {
+    public LocalServer(Context ctx, Commands cmds, String name) {
         this.ctx = ctx;
+        this.name = name == null ? "Tablet" : name.replaceAll("[|\\r\\n]", " ");
         this.cmds = cmds;
         this.mediaDir = new File(ctx.getCacheDir(), "rede");
         mediaDir.mkdirs();
@@ -83,6 +89,38 @@ public class LocalServer {
         });
         t.setDaemon(true);
         t.start();
+        // aviso na rede a cada 2 s: o projetor (modo telão) acha o tablet sozinho
+        Thread b = new Thread(new Runnable() {
+            @Override public void run() {
+                byte[] msg = ("HEAVENLIRICS|1|" + PORT + "|" + name).getBytes(StandardCharsets.UTF_8);
+                try (DatagramSocket ds = new DatagramSocket()) {
+                    ds.setBroadcast(true);
+                    while (running) {
+                        for (InetAddress to : broadcasts()) {
+                            try { ds.send(new DatagramPacket(msg, msg.length, to, BEACON_PORT)); } catch (IOException ignored) { }
+                        }
+                        try { Thread.sleep(2000); } catch (InterruptedException e) { break; }
+                    }
+                } catch (IOException ignored) { }
+            }
+        });
+        b.setDaemon(true);
+        b.start();
+    }
+
+    static List<InetAddress> broadcasts() {
+        List<InetAddress> out = new ArrayList<>();
+        try {
+            for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+                if (!ni.isUp() || ni.isLoopback()) continue;
+                for (InterfaceAddress ia : ni.getInterfaceAddresses()) {
+                    InetAddress bc = ia.getBroadcast();
+                    if (bc != null && !out.contains(bc)) out.add(bc);
+                }
+            }
+            out.add(InetAddress.getByName("255.255.255.255"));
+        } catch (Exception ignored) { }
+        return out;
     }
 
     public synchronized void stop() {

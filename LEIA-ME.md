@@ -20,6 +20,7 @@ App Android para projetar letras e imagens no telão, no estilo do Holyrics.
 - **Fundos:** imagens e vídeos MP4 atrás das letras e versículos (o vídeo fica em repetição, sem som). Um fundo padrão e, se quiser, um por música.
 - **Saída do projetor ajustável** (Ajustes): proporção 16:9, 16:10, 4:3, 21:9 ou 1:1, tamanho, posição horizontal/vertical e margem do texto.
 - **Conexão Wi‑Fi** (botão Wi‑Fi): controle remoto pelo celular (com código e QR Code) e telão pela rede num notebook ou Smart TV, no navegador. Tudo na rede local, sem internet.
+- **Modo telão no projetor** (HY300 e outros com Android): instale o mesmo APK no projetor. Ele pergunta se é o telão, acha o tablet sozinho no Wi‑Fi (o tablet precisa estar com **Wi‑Fi → Ligar conexão**) e mostra só a projeção. Botão Voltar do controle = menu; "Usar este aparelho como painel" desfaz.
 - Lista do culto, busca, tela preta, ocultar letra, texto rápido, fundo por música, fonte/tamanho/cor, transição.
 
 ## Baixar o APK
@@ -40,4 +41,6 @@ Cada alteração enviada para este repositório gera uma versão nova em **Relea
 - `app/src/main/assets/www/output.html` — o que aparece no telão
 - `app/src/main/assets/www/remote.html` — controle remoto pelo celular
 - `app/src/main/java/com/heavenlirics/app/MainActivity.java` — WebView, segunda tela (Presentation), arquivos recebidos
-- `app/src/main/java/com/heavenlirics/app/LocalServer.java` — servidor na rede Wi‑Fi local
+- `app/src/main/java/com/heavenlirics/app/LocalServer.java` — servidor na rede Wi‑Fi local e aviso UDP
+- `app/src/main/java/com/heavenlirics/app/ReceiverActivity.java` + `assets/www/receiver.html` — modo telão no projetor
+- `app/src/main/java/com/heavenlirics/app/BootReceiver.java` — abrir sozinho ao ligar o projetor

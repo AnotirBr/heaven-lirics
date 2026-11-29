@@ -246,7 +246,8 @@ dialog h4{margin:16px 0 8px;font-size:16px}
 <dialog id="dNet">
   <h3>Conexão pelo Wi‑Fi</h3>
   <div id="netBody"></div>
-  <div class="dlgBar"><button id="netToggle" class="gold">Ligar conexão</button><button id="netNo">Fechar</button></div>
+  <label class="chk" id="netAutoRow"><input id="netAuto" type="checkbox"> Ligar sozinho sempre que abrir o app</label>
+  <div class="dlgBar"><div class="row"><button id="netToggle" class="gold">Ligar conexão</button><button id="netScreen" class="ghost">Usar ESTE aparelho como telão</button></div><button id="netNo">Fechar</button></div>
 </dialog>
 
 <dialog id="dScr">
@@ -776,6 +777,8 @@ window.hlRemote=(a,i)=>{
 function qrSvg(text){try{const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){return''}}
 function renderNet(){
   const b=$('#netBody');
+  $('#netAutoRow').style.display=NATIVE&&NATIVE.netStart?'':'none';$('#netScreen').style.display=NATIVE&&NATIVE.becomeScreen?'':'none';
+  try{$('#netAuto').checked=localStorage.getItem('hl-netauto')==='1'}catch(e){}
   if(!NATIVE||!NATIVE.netStart){b.innerHTML='<p class="note">A conexão pelo Wi‑Fi funciona no app Android. Aqui no navegador ela não está disponível.</p>';$('#netToggle').style.display='none';return}
   $('#netToggle').style.display='';$('#netToggle').textContent=netOn?'Desligar conexão':'Ligar conexão';$('#netToggle').className=netOn?'':'gold';
   if(!netOn){b.innerHTML='<p class="note" style="margin-top:0">Ligue para usar outros aparelhos <b>no mesmo Wi‑Fi</b>:</p><ul class="note"><li><b>Controle remoto:</b> o celular de outra pessoa passa os slides, liga tela preta e escolhe o slide.</li><li><b>Telão pela rede:</b> um notebook ou Smart TV ligado ao projetor abre o telão no navegador, sem cabo até o tablet.</li></ul><p class="note">O app precisa ficar aberto no tablet. Nada vai para a internet.</p>';return}
@@ -784,10 +787,13 @@ function renderNet(){
   const base='http://'+ip+':'+netInfo.port;const ctl=base+'/controle?c='+netInfo.code,tela=base+'/tela';
   b.innerHTML=`<p class="note" style="margin-top:0">Os aparelhos precisam estar no mesmo Wi‑Fi que este tablet. Aponte a câmera para o QR Code ou digite o endereço no navegador.</p>
     <div class="qrs"><div class="qr"><b>Controle remoto (celular)</b>${qrSvg(ctl)}<code>${esc(base)}/controle</code><span class="note">Código</span><span class="big-code">${esc(netInfo.code)}</span></div>
-    <div class="qr"><b>Telão pela rede</b>${qrSvg(tela)}<code>${esc(tela)}</code><span class="note">Abra no notebook ou na Smart TV ligados ao projetor e toque na tela para tela cheia.</span></div></div>`;
+    <div class="qr"><b>Telão pela rede</b>${qrSvg(tela)}<code>${esc(tela)}</code><span class="note">Projetor ou TV com Android (ex.: HY300): instale o Heaven Lírics nele, que ele acha este tablet sozinho. Outros aparelhos: abra o endereço no navegador.</span></div></div>`;
 }
 $('#bNet').onclick=()=>{try{if(NATIVE&&NATIVE.netInfo){netInfo=JSON.parse(NATIVE.netInfo());netOn=!!netInfo.on}}catch(e){}renderNet();$('#dNet').showModal()};
 $('#netNo').onclick=()=>$('#dNet').close();
+$('#netAuto').onchange=e=>{try{localStorage.setItem('hl-netauto',e.target.checked?'1':'0')}catch(x){}if(e.target.checked&&!netOn)$('#netToggle').click()};
+$('#netScreen').onclick=e=>{if(!armed(e.currentTarget,'Toque de novo: este aparelho vai virar o telão (dá para voltar depois)'))return;try{NATIVE.becomeScreen()}catch(x){}};
+function netAutoStart(){try{if(NATIVE&&NATIVE.netStart&&localStorage.getItem('hl-netauto')==='1'&&!netOn){netInfo=JSON.parse(NATIVE.netStart());netOn=!!netInfo.on;$('#bNet').classList.toggle('on-b',netOn);if(netOn){send();pushStatus()}}}catch(e){}}
 $('#netToggle').onclick=()=>{
   try{
     if(netOn){NATIVE.netStop();netOn=false;netInfo=JSON.parse(NATIVE.netInfo())}
@@ -1099,7 +1105,7 @@ async function seed(){
   if(lib&&(lib.songs?.length||lib.imgs?.length||lib.bgs?.length)){L.songs=lib.songs||[];L.imgs=(lib.imgs||[]).map(i=>({type:'img',...i}));L.bgs=lib.bgs||[];L.list=lib.list||[];L.bibles=lib.bibles||[]}
   else await seed();
   try{if(NATIVE&&NATIVE.hasScreen)screenOn=!!NATIVE.hasScreen()}catch(e){}
-  render();send();loadBible(bib.ver);
+  render();send();loadBible(bib.ver);netAutoStart();
   try{if(NATIVE&&NATIVE.pending){const p=JSON.parse(NATIVE.pending()||'[]');if(p.length)hlIncoming(p)}}catch(e){}
 })();
 }

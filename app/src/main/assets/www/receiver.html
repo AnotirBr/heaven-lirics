@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heaven Lírics — modo telão</title>
+<style>
+/* Tela de espera do projetor: lida de longe, navegada pelo controle remoto (setas + OK) */
+:root{color-scheme:dark;--bg:#0e1124;--pn:#1a1e3a;--ink:#eef0f7;--mut:#a4aac8;--ln:#2d3358;--gold:#e8c46a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(120% 90% at 50% 115%,#3a2f6b 0%,#14183a 45%,var(--bg) 100%);color:var(--ink);font:2.4vh/1.4 system-ui,Roboto,sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.box{width:min(1100px,90vw);display:grid;grid-template-columns:auto 1fr;gap:4vh 5vw;align-items:center}
+.logo{width:22vh;height:22vh}
+h1{font-size:6vh;line-height:1.05;margin:0}
+h1 span{color:var(--gold)}
+#st{font-size:3vh;color:var(--mut);margin:1.5vh 0 0;display:flex;align-items:center;gap:1.2vh}
+.spin{width:2.4vh;height:2.4vh;border-radius:50%;border:.4vh solid var(--ln);border-top-color:var(--gold);animation:r 1s linear infinite;flex:none}
+@keyframes r{to{transform:rotate(360deg)}}
+.panel{grid-column:1/-1;display:grid;gap:2vh}
+.list{display:grid;gap:1.4vh}
+button,input{font:inherit;color:inherit;border-radius:1.6vh;border:.3vh solid var(--ln);background:var(--pn);min-height:7.5vh;padding:0 3vh}
+button{cursor:pointer;font-weight:700;font-size:2.8vh;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:2vh}
+button small{font-weight:400;color:var(--mut);font-size:2.2vh}
+button:focus,input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 .6vh rgba(232,196,106,.35);transform:scale(1.015)}
+.gold{background:var(--gold);border-color:var(--gold);color:#1a1606}
+.row{display:flex;gap:1.5vh;flex-wrap:wrap}
+.row>*{flex:1 1 auto}
+input{font-size:3vh;letter-spacing:.2vh;min-width:30vh}
+.help{color:var(--mut);font-size:2.3vh;margin:0}
+.help b{color:var(--ink)}
+.msg{color:#ffb4ad;font-size:2.6vh;margin:0}
+.foot{display:flex;gap:1.5vh;flex-wrap:wrap}
+.foot button{font-size:2.2vh;min-height:6vh;font-weight:600}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+</head>
+<body>
+<div class="box">
+  <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#1d2246"/><g fill="none" stroke-linecap="round"><g stroke="#f5ecd2" stroke-width="1.6"><path d="M38 22.1V83M43 22.1V75.5M48 23.5V68M53 25.3V60.5M58 27.2V53M63 28.6V45.5M68 29.1V38"/></g><g stroke="#e8c46a"><path d="M36 88L80 22" stroke-width="6"/><path d="M30 24C44 8 60 36 80 22" stroke-width="7"/><path d="M30 24V88" stroke-width="7"/><path d="M24 90H44" stroke-width="6"/></g></g></svg>
+  <div>
+    <h1>Heaven <span>Lírics</span><br>Modo telão</h1>
+    <p id="st"><span class="spin"></span><span id="stT">Procurando o tablet na rede Wi‑Fi…</span></p>
+  </div>
+  <div class="panel">
+    <p class="msg" id="msg" hidden></p>
+    <div class="list" id="list"></div>
+    <p class="help">No tablet: abra o Heaven Lírics, toque em <b>Wi‑Fi</b> e em <b>Ligar conexão</b>. Os dois precisam estar no mesmo Wi‑Fi.</p>
+    <div class="row"><input id="ip" inputmode="decimal" placeholder="Ou digite o endereço do tablet (ex.: 192.168.0.15)"><button id="go" class="gold" style="flex:0 0 auto;justify-content:center">Conectar</button></div>
+    <div class="foot"><button id="auto">Abrir sozinho ao ligar o projetor</button><button id="panel">Usar este aparelho como painel</button></div>
+  </div>
+</div>
+<script>
+{
+const R=window.HLReceiver||null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const found=new Map();let autoT=null,last='';
+try{last=R?R.lastIp():''}catch(e){}
+const msg=new URLSearchParams(location.search).get('msg');
+if(msg){$('msg').textContent=msg;$('msg').hidden=false}
+if(last)$('ip').value=last;
+
+function connect(ip,port){clearTimeout(autoT);$('stT').textContent='Conectando a '+ip+'…';if(R)R.connect(ip,port||8686)}
+function render(){
+  const arr=[...found.values()];
+  $('list').innerHTML=arr.map((t,i)=>`<button data-i="${i}">${esc(t.name)}<small>${esc(t.ip)}</small></button>`).join('');
+  $('stT').textContent=arr.length?(arr.length===1?'Tablet encontrado':'Escolha o tablet'):'Procurando o tablet na rede Wi‑Fi…';
+  if(arr.length&&!document.activeElement?.closest('#list'))$('list').querySelector('button')?.focus();
+}
+window.hlFound=(ip,port,name)=>{
+  const isNew=!found.has(ip);found.set(ip,{ip,port,name,t:Date.now()});if(isNew)render();
+  // conecta sozinho: o tablet de sempre, ou o único encontrado
+  if(!autoT&&(ip===last||found.size===1)){autoT=setTimeout(()=>{const t=found.get(ip);if(t)connect(t.ip,t.port)},msg?4000:1500)}
+};
+window.hlScanError=e=>{$('stT').textContent='Não consegui procurar na rede ('+e+'). Digite o endereço do tablet.'};
+window.hlResume=()=>{found.clear();clearTimeout(autoT);autoT=null;render()};
+setInterval(()=>{const now=Date.now();let ch=false;for(const[k,v]of found)if(now-v.t>8000){found.delete(k);ch=true}if(ch)render()},3000);
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=[...found.values()][+b.dataset.i];if(t)connect(t.ip,t.port)};
+$('go').onclick=()=>{const v=$('ip').value.trim().replace(/^https?:\/\//,'');const m=v.match(/^([\d.]+)(?::(\d+))?/);if(!m){$('ip').focus();return}connect(m[1],m[2]?+m[2]:8686)};
+$('ip').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+$('panel').onclick=()=>{if(R)R.usePanel()};
+function autoLabel(){try{const ok=R&&R.canAutoStart();$('auto').textContent=ok?'Abre sozinho ao ligar o projetor ✓':'Abrir sozinho ao ligar o projetor';}catch(e){}}
+$('auto').onclick=()=>{try{if(R&&!R.canAutoStart())R.askAutoStart();}catch(e){}};
+autoLabel();setInterval(autoLabel,4000);
+if(!R){$('stT').textContent='Esta tela funciona no app instalado no projetor.'}
+setTimeout(()=>{if(!document.activeElement||document.activeElement===document.body)(document.querySelector('#list button')||$('go')).focus()},300);
+// setas do controle remoto: navegar entre os botões
+document.addEventListener('keydown',e=>{
+  if(!['ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(e.key))return;
+  if(document.activeElement===$('ip')&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))return;
+  const els=[...document.querySelectorAll('button,input')].filter(x=>x.offsetParent);const i=els.indexOf(document.activeElement);
+  const d=(e.key==='ArrowDown'||e.key==='ArrowRight')?1:-1;const n=els[(i+d+els.length)%els.length];if(n){e.preventDefault();n.focus()}
+});
+}
+</script>
+</body>
+</html>

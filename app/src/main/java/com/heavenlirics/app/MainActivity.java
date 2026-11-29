@@ -71,6 +71,12 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        final android.content.SharedPreferences prefs = getSharedPreferences("hl", MODE_PRIVATE);
+        if (prefs.getBoolean("receiver", false)) {
+            startActivity(new Intent(this, ReceiverActivity.class));
+            finish();
+            return;
+        }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         web = new WebView(this);
         web.setBackgroundColor(Color.rgb(18, 21, 43));
@@ -100,6 +106,31 @@ public class MainActivity extends Activity {
         // a projeção continua no telão mesmo quando outra tela (ex.: escolher arquivo) abre por cima
         dm.registerDisplayListener(listener, ui);
         handleIntent(getIntent());
+        // projetor / TV (sem tela de toque): pergunta uma vez se este aparelho é o telão
+        if (!prefs.getBoolean("asked", false) && looksLikeTv()) {
+            prefs.edit().putBoolean("asked", true).apply();
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle("Este aparelho é o telão?")
+                    .setMessage("Parece um projetor ou TV. No modo telão ele acha o tablet na rede Wi‑Fi sozinho e mostra só a projeção.")
+                    .setPositiveButton("Sim, é o telão", new android.content.DialogInterface.OnClickListener() {
+                        @Override public void onClick(android.content.DialogInterface d, int w) { becomeReceiver(); }
+                    })
+                    .setNegativeButton("Não, é o painel", null)
+                    .show();
+        }
+    }
+
+    private boolean looksLikeTv() {
+        android.app.UiModeManager um = (android.app.UiModeManager) getSystemService(Context.UI_MODE_SERVICE);
+        boolean tv = um != null && um.getCurrentModeType() == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION;
+        boolean touch = getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN);
+        return tv || !touch;
+    }
+
+    void becomeReceiver() {
+        getSharedPreferences("hl", MODE_PRIVATE).edit().putBoolean("receiver", true).apply();
+        startActivity(new Intent(this, ReceiverActivity.class));
+        finish();
     }
 
     /** Configura um WebView e serve os arquivos do app em https://heaven.local/ */
@@ -329,13 +360,20 @@ public class MainActivity extends Activity {
                             }
                         });
                     }
-                });
+                }, android.os.Build.MODEL);
                 net.start();
                 if (lastState != null) net.setState(lastState);
                 return netInfo();
             } catch (Exception e) {
                 return "{\"on\":false,\"erro\":" + JSONObject.quote(String.valueOf(e.getMessage())) + "}";
             }
+        }
+
+        @JavascriptInterface
+        public void becomeScreen() {
+            ui.post(new Runnable() {
+                @Override public void run() { becomeReceiver(); }
+            });
         }
 
         @JavascriptInterface

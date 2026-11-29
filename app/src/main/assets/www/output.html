@@ -110,11 +110,16 @@ let rt=null;
 window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{layout(curS);const tx=C[ci].querySelector('.tx');if(tx)fit(tx,curS.scale)},150)});
 if(REMOTE){
   document.title='Heaven Lírics — telão (rede)';
-  let v=0;
+  let v=0,fails=0;
   (async function poll(){
     for(;;){
-      try{const r=await fetch('/api/state?since='+v,{cache:'no-store'});const j=await r.json();if(j.v!==v){v=j.v;if(j.st)show(j.st)}}
-      catch(e){await new Promise(z=>setTimeout(z,2000))}
+      try{const r=await fetch('/api/state?since='+v,{cache:'no-store'});const j=await r.json();fails=0;if(j.v!==v){v=j.v;if(j.st)show(j.st)}}
+      catch(e){
+        fails++;
+        // no projetor (modo telão do app): volta a procurar o tablet se a conexão cair
+        if(fails>=4&&window.HLReceiver){try{HLReceiver.lost()}catch(x){}return}
+        await new Promise(z=>setTimeout(z,2000));
+      }
     }
   })();
   const fs=()=>{const d=document.documentElement;try{(d.requestFullscreen||d.webkitRequestFullscreen).call(d)}catch(e){}};
