@@ -82,7 +82,17 @@ public class MainActivity extends Activity {
         web.setBackgroundColor(Color.rgb(18, 21, 43));
         setup(web);
         web.addJavascriptInterface(new Bridge(), "Native");
-        web.setWebChromeClient(new WebChromeClient() {
+        web.setWebChromeClient(chrome);
+        setContentView(web);
+        web.loadUrl(BASE + "index.html");
+        dm = (DisplayManager) getSystemService(Context.DISPLAY_SERVICE);
+        // a projeção continua no telão mesmo quando outra tela (ex.: escolher arquivo) abre por cima
+        dm.registerDisplayListener(listener, ui);
+        handleIntent(getIntent());
+        askIfTv(prefs);
+    }
+
+    private final WebChromeClient chrome = new WebChromeClient() {
             @Override
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (fileCb != null) fileCb.onReceiveValue(null);
@@ -99,13 +109,9 @@ public class MainActivity extends Activity {
                 }
                 return true;
             }
-        });
-        setContentView(web);
-        web.loadUrl(BASE + "index.html");
-        dm = (DisplayManager) getSystemService(Context.DISPLAY_SERVICE);
-        // a projeção continua no telão mesmo quando outra tela (ex.: escolher arquivo) abre por cima
-        dm.registerDisplayListener(listener, ui);
-        handleIntent(getIntent());
+    };
+
+    private void askIfTv(final android.content.SharedPreferences prefs) {
         // projetor / TV (sem tela de toque): pergunta uma vez se este aparelho é o telão
         if (!prefs.getBoolean("asked", false) && looksLikeTv()) {
             prefs.edit().putBoolean("asked", true).apply();
@@ -156,6 +162,34 @@ public class MainActivity extends Activity {
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, u));
                 } catch (Exception ignored) {
+                }
+                return true;
+            }
+
+            // pouca memória: o Android fecha a página; recarrega em vez de fechar o app
+            @Override
+            public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+                if (view == web) {
+                    ui.post(new Runnable() {
+                        @Override public void run() {
+                            try { ((android.view.ViewGroup) web.getParent()).removeView(web); web.destroy(); } catch (Exception ignored) { }
+                            pageReady = false;
+                            web = new WebView(MainActivity.this);
+                            web.setBackgroundColor(Color.rgb(18, 21, 43));
+                            setup(web);
+                            web.addJavascriptInterface(new Bridge(), "Native");
+                            web.setWebChromeClient(chrome);
+                            setContentView(web);
+                            web.loadUrl(BASE + "index.html");
+                        }
+                    });
+                } else if (pres != null) {
+                    ui.post(new Runnable() {
+                        @Override public void run() {
+                            if (pres != null) { pres.dismiss(); pres = null; }
+                            updatePresentation();
+                        }
+                    });
                 }
                 return true;
             }

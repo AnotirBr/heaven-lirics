@@ -25,6 +25,12 @@ App Android para projetar letras e imagens no telão, no estilo do Holyrics.
 
 ## Baixar o APK
 
+São dois aplicativos:
+- **HeavenLirics.apk** — completo, para o tablet: https://github.com/AnotirBr/heaven-lirics/releases/latest/download/HeavenLirics.apk
+- **HeavenLiricsTelao.apk** — leve, só para o projetor (ex.: HY300 com 1 GB): https://github.com/AnotirBr/heaven-lirics/releases/latest/download/HeavenLiricsTelao.apk
+
+### Anterior
+
 Link direto da versão mais nova (abra no tablet):
 https://github.com/AnotirBr/heaven-lirics/releases/latest/download/HeavenLirics.apk
 
@@ -37,9 +43,10 @@ Cada alteração enviada para este repositório gera uma versão nova em **Relea
 
 ## Estrutura
 
-- `app/src/main/assets/www/index.html` — painel de controle
+- `app/src/completo/assets/www/index.html` — painel de controle (só no app completo, com Bíblias e controle remoto)
 - `app/src/main/assets/www/output.html` — o que aparece no telão
-- `app/src/main/assets/www/remote.html` — controle remoto pelo celular
+- `app/src/completo/assets/www/remote.html` — controle remoto pelo celular
+- `app/src/telao/AndroidManifest.xml` — versão só telão: abre direto no modo telão, `largeHeap`
 - `app/src/main/java/com/heavenlirics/app/MainActivity.java` — WebView, segunda tela (Presentation), arquivos recebidos
 - `app/src/main/java/com/heavenlirics/app/LocalServer.java` — servidor na rede Wi‑Fi local e aviso UDP
 - `app/src/main/java/com/heavenlirics/app/ReceiverActivity.java` + `assets/www/receiver.html` — modo telão no projetor

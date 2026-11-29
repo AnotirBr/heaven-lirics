@@ -27,6 +27,20 @@ android {
         }
     }
 
+    // dois aplicativos: o completo (tablet) e o leve, só telão (projetor com pouca memória)
+    flavorDimensions 'tipo'
+    productFlavors {
+        completo {
+            dimension 'tipo'
+            applicationId 'com.heavenlirics.app'
+        }
+        telao {
+            dimension 'tipo'
+            applicationId 'com.heavenlirics.telao'
+            versionNameSuffix '-telao'
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false

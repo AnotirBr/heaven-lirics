@@ -27,7 +27,9 @@ jobs:
         run: gradle assembleRelease --no-daemon --stacktrace
 
       - name: Renomear
-        run: cp app/build/outputs/apk/release/app-release.apk HeavenLirics.apk
+        run: |
+          cp app/build/outputs/apk/completo/release/app-completo-release.apk HeavenLirics.apk
+          cp app/build/outputs/apk/telao/release/app-telao-release.apk HeavenLiricsTelao.apk
 
       - name: Publicar o APK para download direto
         uses: softprops/action-gh-release@v2
@@ -35,12 +37,17 @@ jobs:
           tag_name: v1.0.${{ github.run_number }}
           name: Heaven Lírics 1.0.${{ github.run_number }}
           body: |
-            Baixe o **HeavenLirics.apk** abaixo e abra no tablet para instalar ou atualizar.
+            **HeavenLirics.apk** — app completo, para o tablet.
+            **HeavenLiricsTelao.apk** — versão leve só para o projetor (ex.: HY300).
             Gerado automaticamente a partir de ${{ github.sha }}.
-          files: HeavenLirics.apk
+          files: |
+            HeavenLirics.apk
+            HeavenLiricsTelao.apk
           make_latest: true
 
       - uses: actions/upload-artifact@v4
         with:
           name: HeavenLirics-APK
-          path: HeavenLirics.apk
+          path: |
+            HeavenLirics.apk
+            HeavenLiricsTelao.apk

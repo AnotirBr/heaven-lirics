@@ -84,6 +84,7 @@ function autoLabel(){try{const ok=R&&R.canAutoStart();$('auto').textContent=ok?'
 $('auto').onclick=()=>{try{if(R&&!R.canAutoStart())R.askAutoStart();}catch(e){}};
 autoLabel();setInterval(autoLabel,4000);
 if(!R){$('stT').textContent='Esta tela funciona no app instalado no projetor.'}
+try{if(R&&R.isTelao&&R.isTelao())$('panel').hidden=true}catch(e){}
 setTimeout(()=>{if(!document.activeElement||document.activeElement===document.body)(document.querySelector('#list button')||$('go')).focus()},300);
 // setas do controle remoto: navegar entre os botões
 document.addEventListener('keydown',e=>{

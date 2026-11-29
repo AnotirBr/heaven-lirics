@@ -49,7 +49,14 @@ public class ReceiverActivity extends Activity {
         super.onCreate(b);
         prefs = getSharedPreferences("hl", MODE_PRIVATE);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        w = new WebView(this);
+        w = makeWebView();
+        setContentView(w);
+        hideBars();
+        showMenu(null);
+    }
+
+    private WebView makeWebView() {
+        WebView w = new WebView(this);
         w.setBackgroundColor(Color.BLACK);
         WebSettings s = w.getSettings();
         s.setJavaScriptEnabled(true);
@@ -57,6 +64,7 @@ public class ReceiverActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setTextZoom(100);
         s.setAllowFileAccess(false);
+        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         w.addJavascriptInterface(new Bridge(), "HLReceiver");
         final Context ctx = this;
         w.setWebViewClient(new WebViewClient() {
@@ -69,10 +77,32 @@ public class ReceiverActivity extends Activity {
             public void onReceivedError(WebView view, WebResourceRequest req, WebResourceError err) {
                 if (req.isForMainFrame() && onScreen) showMenu("Não consegui abrir o telão no tablet.");
             }
+
+            // pouca memória: o Android fecha a página; em vez de o app fechar junto, refaz e reconecta
+            @Override
+            public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+                rebuild();
+                return true;
+            }
         });
+        return w;
+    }
+
+    private void rebuild() {
+        final boolean was = onScreen;
+        try { if (w != null) { ((android.view.ViewGroup) w.getParent()).removeView(w); w.destroy(); } } catch (Exception ignored) { }
+        w = makeWebView();
         setContentView(w);
         hideBars();
-        showMenu(null);
+        String ip = prefs.getString("lastIp", "");
+        if (was && !ip.isEmpty()) connect(ip, prefs.getInt("lastPort", LocalServer.PORT));
+        else showMenu("Memória cheia: o telão foi reiniciado.");
+    }
+
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (w != null && level >= TRIM_MEMORY_RUNNING_LOW) w.clearCache(false);
     }
 
     @SuppressWarnings("deprecation")
@@ -172,6 +202,11 @@ public class ReceiverActivity extends Activity {
         }
 
         @JavascriptInterface
+        public boolean isTelao() {
+            return getResources().getBoolean(R.bool.is_telao);
+        }
+
+        @JavascriptInterface
         public String lastIp() {
             return prefs.getString("lastIp", "");
         }
@@ -180,6 +215,10 @@ public class ReceiverActivity extends Activity {
         public void usePanel() {
             ui.post(new Runnable() {
                 @Override public void run() {
+                    if (getResources().getBoolean(R.bool.is_telao)) {
+                        Toast.makeText(ReceiverActivity.this, "Esta é a versão só para o telão. No tablet use o app completo.", Toast.LENGTH_LONG).show();
+                        return;
+                    }
                     prefs.edit().putBoolean("receiver", false).apply();
                     stopScan();
                     startActivity(new Intent(ReceiverActivity.this, MainActivity.class));
